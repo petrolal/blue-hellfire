@@ -135,6 +135,7 @@ apply_profile_flags() {
     full)
       HOST_GAMING=true
       HOST_OLLAMA=true
+      HOST_JUPYTER=true
       HOST_DEV=true
       HOST_CONTAINERS=true
       HOST_CREATIVE3D=true
@@ -145,6 +146,7 @@ apply_profile_flags() {
     dev)
       HOST_GAMING=false
       HOST_OLLAMA=false
+      HOST_JUPYTER=true
       HOST_DEV=true
       HOST_CONTAINERS=true
       HOST_CREATIVE3D=false
@@ -155,6 +157,7 @@ apply_profile_flags() {
     minimal)
       HOST_GAMING=false
       HOST_OLLAMA=false
+      HOST_JUPYTER=false
       HOST_DEV=false
       HOST_CONTAINERS=false
       HOST_CREATIVE3D=false
@@ -293,8 +296,8 @@ print_summary() {
   [[ -n "$HOST_NVIDIA_BUS_ID" && "$HOST_NVIDIA_ENABLE" == "true" ]] && printf ', nvidia=%s' "$HOST_NVIDIA_BUS_ID"
   [[ -n "$HOST_CUDA_CAP" ]] && printf ', cuda=%s' "$HOST_CUDA_CAP"
   printf ')\n'
-  printf '  %sModules%s      : dev=%s docker=%s gaming=%s 3d=%s ollama=%s daily=%s\n\n' \
-    "$C_GOLD" "$C_RESET" "$HOST_DEV" "$HOST_CONTAINERS" "$HOST_GAMING" "$HOST_CREATIVE3D" "$HOST_OLLAMA" "$HOST_DAILY_APPS"
+  printf '  %sModules%s      : dev=%s docker=%s jupyter=%s gaming=%s 3d=%s ollama=%s daily=%s\n\n' \
+    "$C_GOLD" "$C_RESET" "$HOST_DEV" "$HOST_CONTAINERS" "$HOST_JUPYTER" "$HOST_GAMING" "$HOST_CREATIVE3D" "$HOST_OLLAMA" "$HOST_DAILY_APPS"
 }
 
 main() {
@@ -318,7 +321,7 @@ main() {
   export HOST_STATE_VERSION HOST_BOOTLOADER HOST_GRUB_DEVICE HOST_TIMEZONE HOST_KEYMAP
   export HOST_GPU_VENDOR HOST_NVIDIA_ENABLE HOST_NVIDIA_OPEN HOST_INTEL_BUS_ID
   export HOST_AMD_BUS_ID HOST_NVIDIA_BUS_ID HOST_CUDA_CAP
-  export HOST_GAMING HOST_OLLAMA HOST_DEV HOST_CONTAINERS HOST_CREATIVE3D
+  export HOST_GAMING HOST_OLLAMA HOST_JUPYTER HOST_DEV HOST_CONTAINERS HOST_CREATIVE3D
   export HOST_DEV_EXTRAS HOST_DAILY_APPS HOST_ANTIGRAVITY HOST_WHEEL_NEEDS_PW
 
   local generated_flake

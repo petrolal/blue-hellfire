@@ -9,6 +9,24 @@ let
   gdmCss = ../assets/gdm/gdm.css;
   infernaAiTelemetry = pkgs.callPackage ../pkgs/inferna-ai-telemetry { };
 
+  enabledExtensions = [
+    "appindicatorsupport@rgcjonas.gmail.com"
+    "clipboard-indicator@tudmotu.com"
+    "user-theme@gnome-shell-extensions.gcampax.github.com"
+    "space-bar@luchrioh"
+    "mediacontrols@GitPowerInc.github.com"
+    "caffeine@patapon.info"
+    "Vitals@CoreCoding.com"
+    "rounded-window-corners@fxgn"
+    "blur-my-shell@aunetx"
+    "gamemodeshellextension@trsnaqe.com"
+    "transparent-move@edjenn1998"
+    "ai-telemetry@inferna"
+  ] ++ lib.optional config.dotfiles.jupyter.enable "jupyter@inferna";
+
+  enabledExtensionsGVariant =
+    "[" + lib.concatMapStringsSep ", " (uuid: "'${uuid}'") enabledExtensions + "]";
+
   # Level 2 GDM Theme: repack GNOME Shell's gnome-shell-theme.gresource with
   # the Inferna login/lock-screen CSS and pre-blurred wallpaper (matching GNOME's
   # lock screen BLUR_RADIUS=90 / BLUR_BRIGHTNESS=0.65) without recompiling GNOME Shell.
@@ -240,7 +258,8 @@ in
       # - GameMode Shell Extension: top bar indicator for programs.gamemode
       # - Transparent Move: semi-transparent windows while dragging
       # - Inferna AI Telemetry: top bar quota & status widget for Claude Code, Agy & Ollama
-      enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'clipboard-indicator@tudmotu.com', 'user-theme@gnome-shell-extensions.gcampax.github.com', 'space-bar@luchrioh', 'mediacontrols@GitPowerInc.github.com', 'caffeine@patapon.info', 'Vitals@CoreCoding.com', 'rounded-window-corners@fxgn', 'blur-my-shell@aunetx', 'gamemodeshellextension@trsnaqe.com', 'transparent-move@edjenn1998', 'ai-telemetry@inferna']
+      # - Inferna JupyterLab: on-demand JupyterLab launcher & kernel widget (when dotfiles.jupyter.enable = true)
+      enabled-extensions=${enabledExtensionsGVariant}
     '';
 
     # Run Chromium/Chrome/Electron natively on Wayland, unify Qt6 apps with the

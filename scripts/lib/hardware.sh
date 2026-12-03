@@ -274,6 +274,7 @@ generate_host_flake() {
   local cuda_cap="${HOST_CUDA_CAP:-}"
   local gaming="${HOST_GAMING:-true}"
   local ollama="${HOST_OLLAMA:-true}"
+  local jupyter="${HOST_JUPYTER:-true}"
   local development="${HOST_DEV:-true}"
   local containers="${HOST_CONTAINERS:-true}"
   local creative3d="${HOST_CREATIVE3D:-true}"
@@ -377,6 +378,7 @@ ${nvidia_block}
 
               gaming.enable = ${gaming};
               ollama.enable = ${ollama};
+              jupyter.enable = ${jupyter};
               development.enable = ${development};
               containers.enable = ${containers};
               antigravity.enable = ${antigravity};

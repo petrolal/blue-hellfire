@@ -133,6 +133,7 @@
               gpu.vendor = "vm";
               gaming.enable = false;
               ollama.enable = false;
+              jupyter.enable = false;
               development.enable = false;
               containers.enable = false;
               antigravity.enable = false;

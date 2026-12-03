@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Symbolic Jupyter planetary arcs + moons for GNOME top bar -->
+  <path fill="#bebebe" d="M8 2.4c-3.05 0-5.65 1.15-6.6 2.75 1.15-0.95 3.65-1.55 6.6-1.55s5.45 0.6 6.6 1.55C13.65 3.55 11.05 2.4 8 2.4z"/>
+  <path fill="#bebebe" d="M8 13.6c3.05 0 5.65-1.15 6.6-2.75-1.15 0.95-3.65 1.55-6.6 1.55s-5.45-0.6-6.6-1.55C2.35 12.45 4.95 13.6 8 13.6z"/>
+  <ellipse cx="8" cy="8" rx="4.2" ry="1.9" fill="none" stroke="#bebebe" stroke-width="1.45"/>
+  <circle cx="12.7" cy="2.3" r="1.35" fill="#bebebe"/>
+  <circle cx="3.2" cy="13.5" r="1.15" fill="#bebebe"/>
+  <circle cx="2.7" cy="2.9" r="0.85" fill="#bebebe"/>
+</svg>

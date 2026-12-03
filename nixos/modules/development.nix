@@ -115,6 +115,7 @@ let
   buildTools = [
     (pkgs.gradle.override { java = pkgs.jdk21; })
     (pkgs.maven.override { jdk_headless = pkgs.jdk21; })
+    pkgs.ant
     pkgs.lombok
     pkgs.tomcat10
   ];

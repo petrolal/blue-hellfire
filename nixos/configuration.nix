@@ -19,6 +19,7 @@
     ./modules/development.nix
     ./modules/containers.nix
     ./modules/ollama.nix
+    ./modules/jupyter.nix
     ./modules/first-login.nix
   ];
 
