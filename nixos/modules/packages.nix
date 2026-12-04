@@ -45,6 +45,7 @@ let
     vscode
     claude-code
     claude-desktop # Official Claude Desktop (incl. Claude Code GUI) via claude-desktop flake overlay
+    (callPackage ../pkgs/anthropic-cli { }) # Official Anthropic CLI (`ant`) for Claude API & platform
     bruno
   ];
 
