@@ -4,6 +4,7 @@
   systemd,
   xdg-utils,
   makeWrapper,
+  inferna-vscode-extensions,
 }:
 
 stdenvNoCC.mkDerivation {
@@ -21,6 +22,7 @@ stdenvNoCC.mkDerivation {
     install -m 755 inferna-jupyter-ctl.py $out/bin/inferna-jupyter-ctl
     patchShebangs $out/bin/inferna-jupyter-ctl
     wrapProgram $out/bin/inferna-jupyter-ctl \
+      --set INFERNA_JUPYTER_VSCODE_EXT "${inferna-vscode-extensions}/share/vscode-extensions/inferna-jupyter" \
       --prefix PATH : "${python3}/bin:${systemd}/bin:${xdg-utils}/bin"
 
     extDir="$out/share/gnome-shell/extensions/jupyter@inferna"

@@ -1,0 +1,20 @@
+{
+  "name": "inferna-jupyter",
+  "displayName": "Inferna JupyterLab",
+  "description": "Registers a local on-demand JupyterLab as a Jupyter server in the kernel picker and starts it automatically.",
+  "publisher": "inferna",
+  "version": "1.0.0",
+  "license": "MIT",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Data Science", "Notebooks"],
+  "keywords": ["jupyter", "notebook", "kernel"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "extensionPack": [],
+  "contributes": {
+    "jupyterServerProviderIds": ["inferna-jupyter"]
+  },
+  "scripts": {
+    "package": "vsce package --no-dependencies"
+  }
+}

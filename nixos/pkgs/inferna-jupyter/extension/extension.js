@@ -189,6 +189,12 @@ class InfernaJupyterIndicator extends PanelMenu.Button {
         }
     }
 
+    _copy(text, what) {
+        St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, text);
+        Main.notify('Inferna JupyterLab', `${what} copiado para a área de transferência.`);
+        this.menu.close();
+    }
+
     _render() {
         const snap = this._snapshot;
         const state = snap?.state ?? 'stopped';
@@ -377,6 +383,60 @@ class InfernaJupyterIndicator extends PanelMenu.Button {
 
         actionCard.add_child(ctlRow);
         this._popupBox.add_child(actionCard);
+
+        // Editor connection card (VS Code, Cursor, VSCodium, Zed...)
+        {
+            const edCard = new St.BoxLayout({
+                ...VERTICAL_BOX,
+                style_class: 'inferna-jpy-card',
+                x_expand: true,
+            });
+            edCard.add_child(new St.Label({
+                text: 'Conectar editores',
+                style_class: 'inferna-jpy-section-title',
+            }));
+
+            const mkBtn = (label, cb) => {
+                const b = new St.Button({
+                    label,
+                    style_class: 'inferna-jpy-sec-btn',
+                    can_focus: true,
+                    x_expand: true,
+                });
+                b.connect('clicked', cb);
+                return b;
+            };
+
+            const copyRow = new St.BoxLayout({style_class: 'inferna-jpy-btn-row', x_expand: true});
+            const serverUrl = snap?.serverUrl;
+            copyRow.add_child(mkBtn('Copiar URL', () => {
+                if (state === 'running' && serverUrl)
+                    this._copy(serverUrl, 'URL do servidor (com token)');
+                else
+                    this._runAction(['inferna-jupyter-ctl', 'start'], 'Iniciando...');
+            }));
+            copyRow.add_child(mkBtn('Copiar token', () => {
+                if (snap?.token)
+                    this._copy(snap.token, 'Token');
+                else
+                    this._runAction(['inferna-jupyter-ctl', 'start'], 'Iniciando...');
+            }));
+            edCard.add_child(copyRow);
+
+            const edRow = new St.BoxLayout({style_class: 'inferna-jpy-btn-row', x_expand: true});
+            for (const [label, name] of [['VS Code', 'code'], ['Cursor', 'cursor'], ['Tarot', 'tarot'], ['Zed', 'zed']]) {
+                edRow.add_child(mkBtn(label, () => {
+                    this._runAction(['inferna-jupyter-ctl', 'editor', name], `Abrindo ${label}...`, true);
+                }));
+            }
+            edCard.add_child(edRow);
+
+            edCard.add_child(new St.Label({
+                text: 'VS Code: Select Kernel → Jupyter Kernel → Inferna JupyterLab.',
+                style_class: 'inferna-jpy-note',
+            }));
+            this._popupBox.add_child(edCard);
+        }
 
         // Active Kernels / Sessions Card (only when running)
         if (state === 'running') {

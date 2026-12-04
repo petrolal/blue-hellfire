@@ -224,6 +224,8 @@ def get_status(cfg: dict[str, Any]) -> dict[str, Any]:
         "port": port,
         "host": host,
         "url": base_url,
+        "serverUrl": f"http://{host}:{port}/?token={token}" if token else f"http://{host}:{port}/",
+        "token": token,
         "notebookDir": cfg["notebookDir"],
         "openMode": cfg["openMode"],
         "gpuSupported": cfg["gpuSupported"],
@@ -359,6 +361,89 @@ def cmd_open(cfg: dict[str, Any], gpu: bool, open_mode_override: str | None) -> 
     return 0
 
 
+EDITORS: dict[str, list[str]] = {
+    "code": ["code", "code-insiders"],
+    "cursor": ["cursor"],
+    "codium": ["codium", "vscodium"],
+    "zed": ["zeditor", "zed"],
+    "tarot": ["tarot-ide", "tarot"],
+}
+
+
+def find_editor_exe(editor: str, cfg: dict[str, Any]) -> str | None:
+    for name in EDITORS.get(editor, [editor]):
+        exe = shutil.which(name)
+        if exe:
+            return exe
+    if editor == "tarot":
+        # Tarot-ide is usually run from its source checkout.
+        root = Path(os.path.expanduser(str(cfg.get("tarotIdePath") or "~/Projects/tarot-ide")))
+        script = root / "scripts" / "code.sh"
+        if script.is_file():
+            return str(script)
+    return None
+
+
+def cmd_url(cfg: dict[str, Any], with_token: bool) -> int:
+    """Start server if needed and print the URL to paste in editors (VS Code: 'Existing Jupyter Server')."""
+    token = ensure_token()
+    if not wait_for_ready(cfg, token, 1.0):
+        rc = cmd_start(cfg, False)
+        if rc != 0 or not wait_for_ready(cfg, token):
+            print("inferna-jupyter-ctl: JupyterLab did not become ready.", file=sys.stderr)
+            return 1
+    base = f"http://{cfg['host']}:{cfg['port']}/"
+    print(f"{base}?token={token}" if with_token else base)
+    return 0
+
+
+def cmd_token() -> int:
+    print(ensure_token())
+    return 0
+
+
+def install_vscode_extension(editor_exe: str) -> None:
+    """Install the bundled Inferna provider extension into VS Code-like editors (idempotent)."""
+    src = Path(os.environ.get("INFERNA_JUPYTER_VSCODE_EXT", "")) if os.environ.get("INFERNA_JUPYTER_VSCODE_EXT") else None
+    if src is None or not src.is_dir():
+        return
+    ext_dirs = {
+        "tarot": [Path.home() / ".tarot-ide" / "extensions", Path.home() / ".tarot-ide-dev" / "extensions"],
+        "code": [Path.home() / ".vscode" / "extensions"],
+        "cursor": [Path.home() / ".cursor" / "extensions"],
+        "codium": [Path.home() / ".vscode-oss" / "extensions"],
+    }
+    name = Path(editor_exe).name.lower()
+    if "tarot" in name or "tarot" in editor_exe.lower():
+        key = "tarot"
+    else:
+        key = "cursor" if "cursor" in name else "codium" if ("codium" in name or "oss" in name) else "code"
+    for base in ext_dirs[key]:
+        dest = base / "inferna.inferna-jupyter-1.0.0"
+        try:
+            dest.mkdir(parents=True, exist_ok=True)
+            for f in ("package.json", "extension.js"):
+                shutil.copyfile(src / f, dest / f)
+        except Exception as exc:
+            print(f"inferna-jupyter-ctl: could not install editor extension: {exc}", file=sys.stderr)
+
+
+def cmd_editor(cfg: dict[str, Any], editor: str, path: str | None) -> int:
+    """Ensure the server runs, then open the notebooks dir (or path) in an editor."""
+    rc = cmd_url(cfg, True)
+    if rc != 0:
+        return rc
+    exe = find_editor_exe(editor, cfg)
+    if not exe:
+        print(f"inferna-jupyter-ctl: editor '{editor}' not found in PATH.", file=sys.stderr)
+        return 1
+    if editor in ("code", "cursor", "codium", "tarot"):
+        install_vscode_extension(exe)
+    target = os.path.expanduser(path) if path else cfg["notebookDir"]
+    launch_detached([exe, target])
+    return 0
+
+
 def cmd_open_dir(cfg: dict[str, Any]) -> int:
     nb_dir = Path(cfg["notebookDir"])
     nb_dir.mkdir(parents=True, exist_ok=True)
@@ -447,6 +532,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_open_mode.add_argument("--app", action="store_true", help="Open in standalone Chrome app window")
     p_open_mode.add_argument("--tab", action="store_true", help="Open in default browser tab")
 
+    p_url = sub.add_parser("url", help="Start server if needed and print its URL (for VS Code and other editors)")
+    p_url.add_argument("--no-token", action="store_true", help="Print URL without token")
+
+    p_ext = sub.add_parser("install-editor-extension", help="Install the Inferna Jupyter provider into VS Code")
+    p_ext.add_argument("name", nargs="?", default="code")
+
+    sub.add_parser("token", help="Print the persistent server token")
+
+    p_ed = sub.add_parser("editor", help="Start server and open a folder in an editor (code, cursor, codium, tarot, zed)")
+    p_ed.add_argument("name", nargs="?", default="code")
+    p_ed.add_argument("path", nargs="?", help="Folder to open (defaults to notebook dir)")
+
     sub.add_parser("open-dir", help="Open the Notebooks directory in the file manager")
 
     p_reg = sub.add_parser("register-kernel", help="Register a project .venv as a Jupyter kernel")
@@ -474,6 +571,16 @@ def main() -> int:
     if args.command == "open":
         mode_override = "app" if args.app else ("tab" if args.tab else None)
         return cmd_open(cfg, args.gpu, mode_override)
+    if args.command == "url":
+        return cmd_url(cfg, not args.no_token)
+    if args.command == "install-editor-extension":
+        exe = find_editor_exe(args.name, cfg) or args.name
+        install_vscode_extension(exe)
+        return 0
+    if args.command == "token":
+        return cmd_token()
+    if args.command == "editor":
+        return cmd_editor(cfg, args.name, args.path)
     if args.command == "open-dir":
         return cmd_open_dir(cfg)
     if args.command == "register-kernel":

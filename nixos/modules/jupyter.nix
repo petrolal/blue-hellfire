@@ -42,7 +42,9 @@ let
     ]
   );
 
-  infernaJupyter = pkgs.callPackage ../pkgs/inferna-jupyter { };
+  infernaJupyter = pkgs.callPackage ../pkgs/inferna-jupyter {
+    inferna-vscode-extensions = pkgs.callPackage ../pkgs/inferna-vscode-extensions { };
+  };
 
   # Native shared libraries expected by common PyPI binary wheels
   # (numpy, scipy, pandas, matplotlib, scikit-learn, torch, etc.).
