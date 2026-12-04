@@ -58,19 +58,6 @@ class InfernaJupyterIndicator extends PanelMenu.Button {
         this._barBox.add_child(this._barLabel);
         this.add_child(this._barBox);
 
-        // Single custom PopupBaseMenuItem holding the Inferna card layout
-        this._menuItem = new PopupMenu.PopupBaseMenuItem({
-            reactive: false,
-            can_focus: false,
-        });
-        this._popupBox = new St.BoxLayout({
-            ...VERTICAL_BOX,
-            style_class: 'inferna-jpy-popup',
-            x_expand: true,
-        });
-        this._menuItem.add_child(this._popupBox);
-        this.menu.addMenuItem(this._menuItem);
-
         // Refresh live status whenever the popup is opened
         this._menuOpenId = this.menu.connect('open-state-changed', (_menu, isOpen) => {
             if (isOpen && !this._destroyed)
@@ -195,6 +182,19 @@ class InfernaJupyterIndicator extends PanelMenu.Button {
         this.menu.close();
     }
 
+    _item(label, cb, {icon = null, sensitive = true} = {}) {
+        const item = new PopupMenu.PopupMenuItem(label);
+        if (icon) {
+            item.insert_child_at_index(new St.Icon({
+                icon_name: icon,
+                style_class: 'popup-menu-icon',
+            }), 1);
+        }
+        item.setSensitive(sensitive);
+        item.connect('activate', cb);
+        return item;
+    }
+
     _render() {
         const snap = this._snapshot;
         const state = snap?.state ?? 'stopped';
@@ -204,14 +204,14 @@ class InfernaJupyterIndicator extends PanelMenu.Button {
         const kernels = Number(snap?.kernels ?? 0);
         const sessions = Array.isArray(snap?.sessions) ? snap.sessions : [];
         const unit = snap?.unit ?? 'inferna-jupyter.service';
+        const busy = Boolean(this._busyLabel);
 
-        // 1) Update Top Bar pill
+        // 1) Top bar pill
         for (const cls of ['inferna-jpy-idle', 'inferna-jpy-running', 'inferna-jpy-gpu', 'inferna-jpy-starting']) {
             this._barIcon.remove_style_class_name(cls);
             this._barLabel.remove_style_class_name(cls);
         }
-
-        if (this._busyLabel || state === 'starting') {
+        if (busy || state === 'starting') {
             this._barIcon.add_style_class_name('inferna-jpy-starting');
             this._barLabel.add_style_class_name('inferna-jpy-starting');
             this._barLabel.text = '...';
@@ -220,11 +220,9 @@ class InfernaJupyterIndicator extends PanelMenu.Button {
             const cls = mode === 'gpu' ? 'inferna-jpy-gpu' : 'inferna-jpy-running';
             this._barIcon.add_style_class_name(cls);
             this._barLabel.add_style_class_name(cls);
-            if (mode === 'gpu') {
-                this._barLabel.text = kernels > 0 ? `GPU·${kernels}` : 'GPU';
-            } else {
-                this._barLabel.text = kernels > 0 ? `${kernels}` : 'Lab';
-            }
+            this._barLabel.text = mode === 'gpu'
+                ? (kernels > 0 ? `GPU·${kernels}` : 'GPU')
+                : (kernels > 0 ? `${kernels}` : 'Lab');
             this._barLabel.visible = true;
         } else {
             this._barIcon.add_style_class_name('inferna-jpy-idle');
@@ -232,307 +230,130 @@ class InfernaJupyterIndicator extends PanelMenu.Button {
             this._barLabel.visible = false;
         }
 
-        // 2) Rebuild Popup UI
-        this._popupBox.destroy_all_children();
+        // 2) Native GNOME popup menu (same components as the Ubuntu/GNOME system menus)
+        this.menu.removeAll();
 
-        // Header
-        const header = new St.BoxLayout({
-            style_class: 'inferna-jpy-header',
-            x_expand: true,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-
-        const titleCol = new St.BoxLayout({
-            ...VERTICAL_BOX,
-            x_expand: true,
-        });
-        titleCol.add_child(new St.Label({
-            text: 'Inferna JupyterLab',
-            style_class: 'inferna-jpy-title',
-        }));
-
-        let metaText = `Stopped · :${port}`;
-        if (this._busyLabel) {
-            metaText = this._busyLabel;
+        let status = `Parado · :${port}`;
+        if (busy) {
+            status = this._busyLabel;
         } else if (state === 'starting') {
-            metaText = `Starting (${(mode || 'cpu').toUpperCase()}) · :${port}...`;
+            status = `Iniciando (${(mode || 'cpu').toUpperCase()}) · :${port}…`;
         } else if (state === 'running') {
-            const parts = [`Running (${(mode || 'cpu').toUpperCase()})`, `:${port}`];
+            const parts = [`Em execução (${(mode || 'cpu').toUpperCase()})`, `:${port}`];
             if (snap?.memoryMb)
                 parts.push(`${snap.memoryMb} MB`);
-            metaText = parts.join(' · ');
+            status = parts.join(' · ');
         }
-        titleCol.add_child(new St.Label({
-            text: metaText,
+
+        const head = new PopupMenu.PopupMenuSection();
+        const title = new PopupMenu.PopupMenuItem('JupyterLab', {reactive: false, can_focus: false});
+        title.label.add_style_class_name('inferna-jpy-title');
+        title.add_child(new St.Label({
+            text: status,
             style_class: 'inferna-jpy-meta',
+            x_expand: true,
+            x_align: Clutter.ActorAlign.END,
+            y_align: Clutter.ActorAlign.CENTER,
         }));
+        head.addMenuItem(title);
+        this.menu.addMenuItem(head);
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
-        const badge = new St.Label({
-            text: this._busyLabel
-                ? 'WAIT'
-                : state === 'running'
-                    ? (mode === 'gpu' ? 'GPU' : 'ON')
-                    : state === 'starting'
-                        ? 'BOOT'
-                        : 'IDLE',
-            style_class: state === 'running'
-                ? (mode === 'gpu' ? 'inferna-jpy-badge inferna-jpy-badge-gpu' : 'inferna-jpy-badge inferna-jpy-badge-on')
-                : 'inferna-jpy-badge inferna-jpy-badge-idle',
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-
-        const refreshBtn = new St.Button({
-            label: '↻',
-            style_class: 'inferna-jpy-icon-btn',
-            can_focus: true,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        refreshBtn.connect('clicked', () => this._refreshStatus());
-
-        header.add_child(titleCol);
-        header.add_child(badge);
-        header.add_child(refreshBtn);
-        this._popupBox.add_child(header);
-
-        // Main Action Card
-        const actionCard = new St.BoxLayout({
-            ...VERTICAL_BOX,
-            style_class: 'inferna-jpy-card',
-            x_expand: true,
-        });
-
-        const openBtn = new St.Button({
-            label: state === 'running' ? '↗  Open JupyterLab' : '▶  Start & Open JupyterLab',
-            style_class: 'inferna-jpy-primary-btn',
-            can_focus: true,
-            x_expand: true,
-        });
-        openBtn.connect('clicked', () => {
-            this._runAction(['inferna-jupyter-ctl', 'open'], 'Opening JupyterLab...', true);
-        });
-        actionCard.add_child(openBtn);
-
-        const ctlRow = new St.BoxLayout({
-            style_class: 'inferna-jpy-btn-row',
-            x_expand: true,
-        });
+        // Primary actions
+        this.menu.addMenuItem(this._item(
+            state === 'running' ? 'Abrir JupyterLab' : 'Iniciar e abrir JupyterLab',
+            () => this._runAction(['inferna-jupyter-ctl', 'open'], 'Abrindo JupyterLab…', true),
+            {icon: 'applications-science-symbolic'}));
 
         if (state === 'stopped') {
-            const startBtn = new St.Button({
-                label: 'Start CPU',
-                style_class: 'inferna-jpy-sec-btn',
-                can_focus: true,
-                x_expand: true,
-            });
-            startBtn.connect('clicked', () => {
-                this._runAction(['inferna-jupyter-ctl', 'start'], 'Starting (CPU)...');
-            });
-            ctlRow.add_child(startBtn);
-
+            this.menu.addMenuItem(this._item('Iniciar (CPU)',
+                () => this._runAction(['inferna-jupyter-ctl', 'start'], 'Iniciando (CPU)…'),
+                {icon: 'media-playback-start-symbolic'}));
             if (gpuSupported) {
-                const gpuBtn = new St.Button({
-                    label: '⚡ Open GPU',
-                    style_class: 'inferna-jpy-gpu-btn',
-                    can_focus: true,
-                    x_expand: true,
-                });
-                gpuBtn.connect('clicked', () => {
-                    this._runAction(['inferna-jupyter-ctl', 'open', '--gpu'], 'Starting (NVIDIA GPU)...', true);
-                });
-                ctlRow.add_child(gpuBtn);
+                this.menu.addMenuItem(this._item('Abrir com GPU NVIDIA',
+                    () => this._runAction(['inferna-jupyter-ctl', 'open', '--gpu'], 'Iniciando (GPU)…', true),
+                    {icon: 'video-display-symbolic'}));
             }
         } else {
-            const stopBtn = new St.Button({
-                label: '■ Stop',
-                style_class: 'inferna-jpy-danger-btn',
-                can_focus: true,
-                x_expand: true,
-            });
-            stopBtn.connect('clicked', () => {
-                this._runAction(['inferna-jupyter-ctl', 'stop'], 'Stopping...');
-            });
-            ctlRow.add_child(stopBtn);
-
-            const restartBtn = new St.Button({
-                label: '↻ Restart',
-                style_class: 'inferna-jpy-sec-btn',
-                can_focus: true,
-                x_expand: true,
-            });
-            restartBtn.connect('clicked', () => {
-                this._runAction(['inferna-jupyter-ctl', 'restart'], 'Restarting...');
-            });
-            ctlRow.add_child(restartBtn);
-
+            this.menu.addMenuItem(this._item('Reiniciar',
+                () => this._runAction(['inferna-jupyter-ctl', 'restart'], 'Reiniciando…'),
+                {icon: 'view-refresh-symbolic'}));
             if (gpuSupported) {
                 const toGpu = mode !== 'gpu';
-                const switchBtn = new St.Button({
-                    label: toGpu ? '⚡ GPU' : 'CPU',
-                    style_class: toGpu ? 'inferna-jpy-gpu-btn' : 'inferna-jpy-sec-btn',
-                    can_focus: true,
-                });
-                switchBtn.connect('clicked', () => {
-                    this._runAction(
+                this.menu.addMenuItem(this._item(
+                    toGpu ? 'Mudar para GPU NVIDIA' : 'Mudar para CPU',
+                    () => this._runAction(
                         ['inferna-jupyter-ctl', 'restart', toGpu ? '--gpu' : '--cpu'],
-                        toGpu ? 'Switching to GPU...' : 'Switching to CPU...'
-                    );
-                });
-                ctlRow.add_child(switchBtn);
+                        toGpu ? 'Mudando para GPU…' : 'Mudando para CPU…'),
+                    {icon: 'video-display-symbolic'}));
             }
+            this.menu.addMenuItem(this._item('Parar',
+                () => this._runAction(['inferna-jupyter-ctl', 'stop'], 'Parando…'),
+                {icon: 'media-playback-stop-symbolic'}));
         }
 
-        actionCard.add_child(ctlRow);
-        this._popupBox.add_child(actionCard);
-
-        // Editor connection card (VS Code, Cursor, VSCodium, Zed...)
-        {
-            const edCard = new St.BoxLayout({
-                ...VERTICAL_BOX,
-                style_class: 'inferna-jpy-card',
-                x_expand: true,
-            });
-            edCard.add_child(new St.Label({
-                text: 'Conectar editores',
-                style_class: 'inferna-jpy-section-title',
-            }));
-
-            const mkBtn = (label, cb) => {
-                const b = new St.Button({
-                    label,
-                    style_class: 'inferna-jpy-sec-btn',
-                    can_focus: true,
-                    x_expand: true,
-                });
-                b.connect('clicked', cb);
-                return b;
-            };
-
-            const copyRow = new St.BoxLayout({style_class: 'inferna-jpy-btn-row', x_expand: true});
-            const serverUrl = snap?.serverUrl;
-            copyRow.add_child(mkBtn('Copiar URL', () => {
-                if (state === 'running' && serverUrl)
-                    this._copy(serverUrl, 'URL do servidor (com token)');
-                else
-                    this._runAction(['inferna-jupyter-ctl', 'start'], 'Iniciando...');
-            }));
-            copyRow.add_child(mkBtn('Copiar token', () => {
-                if (snap?.token)
-                    this._copy(snap.token, 'Token');
-                else
-                    this._runAction(['inferna-jupyter-ctl', 'start'], 'Iniciando...');
-            }));
-            edCard.add_child(copyRow);
-
-            const edRow = new St.BoxLayout({style_class: 'inferna-jpy-btn-row', x_expand: true});
-            for (const [label, name] of [['VS Code', 'code'], ['Cursor', 'cursor'], ['Tarot', 'tarot'], ['Zed', 'zed']]) {
-                edRow.add_child(mkBtn(label, () => {
-                    this._runAction(['inferna-jupyter-ctl', 'editor', name], `Abrindo ${label}...`, true);
-                }));
-            }
-            edCard.add_child(edRow);
-
-            edCard.add_child(new St.Label({
-                text: 'VS Code: Select Kernel → Jupyter Kernel → Inferna JupyterLab.',
-                style_class: 'inferna-jpy-note',
-            }));
-            this._popupBox.add_child(edCard);
-        }
-
-        // Active Kernels / Sessions Card (only when running)
+        // Sessions
         if (state === 'running') {
-            const sessCard = new St.BoxLayout({
-                ...VERTICAL_BOX,
-                style_class: 'inferna-jpy-card',
-                x_expand: true,
-            });
-
-            const sessHead = new St.BoxLayout({
-                style_class: 'inferna-jpy-card-header',
-                x_expand: true,
-            });
-            sessHead.add_child(new St.Label({
-                text: 'Active Kernels',
-                style_class: 'inferna-jpy-section-title',
-                x_expand: true,
-            }));
-            sessHead.add_child(new St.Label({
-                text: `${kernels}`,
-                style_class: 'inferna-jpy-count',
-            }));
-            sessCard.add_child(sessHead);
-
+            this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(`Kernels ativos (${kernels})`));
             if (sessions.length === 0) {
-                sessCard.add_child(new St.Label({
-                    text: 'No open notebooks yet.',
-                    style_class: 'inferna-jpy-note',
-                }));
+                const none = new PopupMenu.PopupMenuItem('Nenhum notebook aberto', {reactive: false, can_focus: false});
+                none.label.add_style_class_name('inferna-jpy-meta');
+                this.menu.addMenuItem(none);
             } else {
                 for (const sess of sessions.slice(0, 5)) {
-                    const row = new St.BoxLayout({
-                        style_class: 'inferna-jpy-session-row',
-                        x_expand: true,
-                    });
-                    row.add_child(new St.Label({
-                        text: sess.name || 'notebook',
-                        style_class: 'inferna-jpy-session-name',
-                        x_expand: true,
-                    }));
+                    const row = new PopupMenu.PopupMenuItem(sess.name || 'notebook', {reactive: false, can_focus: false});
                     row.add_child(new St.Label({
                         text: sess.kernel || 'python',
-                        style_class: 'inferna-jpy-session-kernel',
+                        style_class: 'inferna-jpy-meta',
+                        x_expand: true,
+                        x_align: Clutter.ActorAlign.END,
+                        y_align: Clutter.ActorAlign.CENTER,
                     }));
-                    sessCard.add_child(row);
+                    this.menu.addMenuItem(row);
                 }
                 if (sessions.length > 5) {
-                    sessCard.add_child(new St.Label({
-                        text: `+${sessions.length - 5} more session(s)`,
-                        style_class: 'inferna-jpy-note',
-                    }));
+                    const more = new PopupMenu.PopupMenuItem(`+${sessions.length - 5} sessão(ões)`, {reactive: false, can_focus: false});
+                    more.label.add_style_class_name('inferna-jpy-meta');
+                    this.menu.addMenuItem(more);
                 }
             }
-
-            this._popupBox.add_child(sessCard);
         }
 
-        // Footer quick actions
-        const footer = new St.BoxLayout({
-            style_class: 'inferna-jpy-btn-row',
-            x_expand: true,
-        });
+        // Editors submenu
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        const editors = new PopupMenu.PopupSubMenuMenuItem('Abrir em editor', true);
+        editors.icon.icon_name = 'accessories-text-editor-symbolic';
+        for (const [label, name] of [['VS Code', 'code'], ['Cursor', 'cursor'], ['Tarot IDE', 'tarot'], ['Zed', 'zed']]) {
+            editors.menu.addMenuItem(this._item(label,
+                () => this._runAction(['inferna-jupyter-ctl', 'editor', name], `Abrindo ${label}…`, true)));
+        }
+        editors.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        editors.menu.addMenuItem(this._item('Copiar URL do servidor', () => {
+            if (state === 'running' && snap?.serverUrl)
+                this._copy(snap.serverUrl, 'URL do servidor (com token)');
+            else
+                this._runAction(['inferna-jupyter-ctl', 'start'], 'Iniciando…');
+        }));
+        editors.menu.addMenuItem(this._item('Copiar token', () => {
+            if (snap?.token)
+                this._copy(snap.token, 'Token');
+            else
+                this._runAction(['inferna-jupyter-ctl', 'start'], 'Iniciando…');
+        }));
+        this.menu.addMenuItem(editors);
 
-        const dirBtn = new St.Button({
-            label: 'Notebooks',
-            style_class: 'inferna-jpy-footer-btn',
-            can_focus: true,
-            x_expand: true,
-        });
-        dirBtn.connect('clicked', () => {
-            this._launchDetached(['inferna-jupyter-ctl', 'open-dir']);
-        });
-
-        const tabBtn = new St.Button({
-            label: 'Browser Tab',
-            style_class: 'inferna-jpy-footer-btn',
-            can_focus: true,
-            x_expand: true,
-        });
-        tabBtn.connect('clicked', () => {
-            this._runAction(['inferna-jupyter-ctl', 'open', '--tab'], 'Opening tab...', true);
-        });
-
-        const logsBtn = new St.Button({
-            label: '>_ Logs',
-            style_class: 'inferna-jpy-footer-btn',
-            can_focus: true,
-        });
-        logsBtn.connect('clicked', () => {
-            this._launchDetached(['ghostty', '-e', 'journalctl', '--user', '-u', unit, '-f']);
-        });
-
-        footer.add_child(dirBtn);
-        footer.add_child(tabBtn);
-        footer.add_child(logsBtn);
-        this._popupBox.add_child(footer);
+        // Footer
+        this.menu.addMenuItem(this._item('Pasta de notebooks',
+            () => this._launchDetached(['inferna-jupyter-ctl', 'open-dir']),
+            {icon: 'folder-symbolic'}));
+        this.menu.addMenuItem(this._item('Abrir em aba do navegador',
+            () => this._runAction(['inferna-jupyter-ctl', 'open', '--tab'], 'Abrindo aba…', true),
+            {icon: 'web-browser-symbolic'}));
+        this.menu.addMenuItem(this._item('Ver logs',
+            () => this._launchDetached(['ghostty', '-e', 'journalctl', '--user', '-u', unit, '-f']),
+            {icon: 'utilities-terminal-symbolic'}));
+        this.menu.addMenuItem(this._item('Atualizar status', () => this._refreshStatus(),
+            {icon: 'view-refresh-symbolic'}));
     }
 
     destroy() {

@@ -241,7 +241,7 @@ class InfernaAiIndicator extends PanelMenu.Button {
 
         this._refreshBtn = new St.Button({
             label: this._collecting ? '...' : '↻ Atualizar',
-            style_class: 'inferna-ai-refresh-btn',
+            style_class: 'button inferna-ai-refresh-btn',
             can_focus: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
@@ -294,7 +294,7 @@ class InfernaAiIndicator extends PanelMenu.Button {
             if (ag.launchCmd) {
                 const launchBtn = new St.Button({
                     label: '>_',
-                    style_class: 'inferna-ai-launch-btn',
+                    style_class: 'button icon-button inferna-ai-launch-btn',
                     can_focus: true,
                     y_align: Clutter.ActorAlign.CENTER,
                 });
