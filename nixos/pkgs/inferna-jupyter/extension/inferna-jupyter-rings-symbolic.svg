@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Symbolic Jupyter mark: three orbit rings at 120°, each with a moon -->
+  <ellipse cx="8" cy="8" rx="5" ry="1.7" fill="none" stroke="#bebebe" stroke-width="1.1" transform="rotate(-20 8 8)"/>
+  <ellipse cx="8" cy="8" rx="5" ry="1.7" fill="none" stroke="#bebebe" stroke-width="1.1" transform="rotate(100 8 8)"/>
+  <ellipse cx="8" cy="8" rx="5" ry="1.7" fill="none" stroke="#bebebe" stroke-width="1.1" transform="rotate(220 8 8)"/>
+  <circle cx="12.7" cy="6.29" r="0.95" fill="#bebebe"/>
+  <circle cx="7.13" cy="12.92" r="0.95" fill="#bebebe"/>
+  <circle cx="4.17" cy="4.79" r="0.95" fill="#bebebe"/>
+</svg>
