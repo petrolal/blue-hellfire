@@ -11,6 +11,10 @@
       url = "github:aaddrick/claude-desktop-debian";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    tarot-ide = {
+      url = "github:petrolal/tarot-ide/tarot-main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -19,6 +23,7 @@
       nixpkgs,
       antigravity-nix,
       claude-desktop,
+      tarot-ide,
       ...
     }:
     let
@@ -43,7 +48,12 @@
           };
 
           config = {
-            nixpkgs.overlays = [ claude-desktop.overlays.default ];
+            nixpkgs.overlays = [
+              claude-desktop.overlays.default
+              (final: prev: {
+                tarot-ide = tarot-ide.packages.${final.stdenv.hostPlatform.system}.default;
+              })
+            ];
 
             environment.systemPackages = lib.optional config.dotfiles.antigravity.enable (
               antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli

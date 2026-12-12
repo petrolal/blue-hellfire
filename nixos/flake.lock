@@ -113,7 +113,8 @@
       "inputs": {
         "antigravity-nix": "antigravity-nix",
         "claude-desktop": "claude-desktop",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "tarot-ide": "tarot-ide"
       }
     },
     "systems": {
@@ -128,6 +129,27 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "tarot-ide": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797058490,
+        "narHash": "sha256-O8nEBs5KWD1ZcJjwnH+7ByJawGQQ+69lctRKaIjX6Dc=",
+        "owner": "petrolal",
+        "repo": "tarot-ide",
+        "rev": "5ed8c3b7a859f52a9f2066cdde8f5f78352a29f8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "petrolal",
+        "ref": "tarot-main",
+        "repo": "tarot-ide",
         "type": "github"
       }
     }

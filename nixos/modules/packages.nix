@@ -42,7 +42,7 @@ let
   devTools = with pkgs; [
     emacs
     neovim
-    vscode
+    tarot-ide # Daily-driver editor: agentic VS Code fork (replaces upstream vscode)
     claude-code
     claude-desktop # Official Claude Desktop (incl. Claude Code GUI) via claude-desktop flake overlay
     (callPackage ../pkgs/anthropic-cli { }) # Official Anthropic CLI (`ant`) for Claude API & platform
