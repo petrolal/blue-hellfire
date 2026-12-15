@@ -6,8 +6,10 @@
 }:
 
 # Per-project toolchains the Nix way: each project carries a shell.nix and
-# direnv loads it on `cd`. Replaces version managers such as SDKMAN!, nvm,
-# pyenv and gvm.
+# direnv loads it on `cd`. Covers most of what version managers such as
+# nvm, pyenv and gvm are for; SDKMAN! itself is still bootstrapped
+# separately (see modules/sdkman.nix) for cases that want its own candidate
+# management.
 let
   cfg = config.dotfiles.development;
 

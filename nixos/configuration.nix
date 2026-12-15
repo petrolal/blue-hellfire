@@ -17,6 +17,7 @@
     ./modules/gaming.nix
     ./modules/nix-ld.nix
     ./modules/development.nix
+    ./modules/sdkman.nix
     ./modules/containers.nix
     ./modules/ollama.nix
     ./modules/jupyter.nix
