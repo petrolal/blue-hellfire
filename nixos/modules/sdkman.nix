@@ -23,6 +23,9 @@ let
       curl
       zip
       unzip
+      gnutar
+      gnused
+      findutils
     ];
     text = ''
       set -euo pipefail
