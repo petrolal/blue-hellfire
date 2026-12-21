@@ -13,12 +13,13 @@ ASSUME_YES="${INFERNA_YES:-false}"
 PROFILE="${INFERNA_PROFILE:-full}"
 DRY_RUN=false
 NO_REBUILD=false
+UPDATE_PACKAGES=false
 OVERRIDE_HOSTNAME=""
 OVERRIDE_USERNAME=""
 OVERRIDE_GPU=""
 OVERRIDE_BOOTLOADER=""
 OVERRIDE_NVIDIA_OPEN=""
-FLAKE_DIR="/etc/nixos"
+ETC_NIXOS_DIR="/etc/nixos"
 
 # Colors (disabled if stdout is not a TTY)
 if [[ -t 1 ]]; then
@@ -48,15 +49,24 @@ Usage:
 Options:
   -y, --yes                  Non-interactive mode (accept detected defaults)
   -p, --profile <name>       Package profile: full (default) | dev | minimal
-      --dry-run              Detect hardware and print generated flake.nix without changing system
-      --no-rebuild           Write /etc/nixos/flake.nix and backup, but skip nixos-rebuild switch
+      --dry-run              Detect hardware and print the generated host definition without changing anything
+      --no-rebuild           Write nixos/hosts/<hostname>.nix and the /etc/nixos symlink, but skip nixos-rebuild switch
+      --update-packages      Before applying, run 'nix flake update' in nixos/ and commit
+                              the bumped flake.lock (gets the newest nixpkgs/package pins
+                              instead of whatever this checkout last had committed)
       --hostname <name>      Override detected hostname
       --user <name>          Override detected username
       --gpu <vendor>         Override GPU vendor (intel|amd|nvidia|hybrid-intel-nvidia|hybrid-amd-nvidia|vm|generic)
       --nvidia-legacy        Use closed NVIDIA kernel module (for GTX 10xx/9xx pre-Turing GPUs)
       --bootloader <type>    Override bootloader (systemd-boot|grub|none)
-      --flake-dir <path>     Target host flake directory (default: /etc/nixos)
+      --etc-nixos-dir <path> Where /etc/nixos should be symlinked from (default: /etc/nixos)
   -h, --help                 Show this help message
+
+This repo's own nixos/ directory is always the flake (single source of
+truth, one flake.lock for every machine): this writes/updates
+nixos/hosts/<hostname>.nix and nixos/hosts/<hostname>-hardware-configuration.nix
+inside the repo, commits them, then symlinks /etc/nixos -> <repo>/nixos
+and runs nixos-rebuild against it. Nothing is generated outside the repo.
 
 Profiles:
   full     Core GNOME 51 Inferna rice + Dev/Containers + Gaming + 3D/Image suite + Ollama
@@ -85,6 +95,10 @@ parse_args() {
         NO_REBUILD=true
         shift
         ;;
+      --update-packages)
+        UPDATE_PACKAGES=true
+        shift
+        ;;
       --hostname)
         [[ $# -ge 2 ]] || die "--hostname requires an argument"
         OVERRIDE_HOSTNAME="$2"
@@ -109,9 +123,9 @@ parse_args() {
         OVERRIDE_BOOTLOADER="$2"
         shift 2
         ;;
-      --flake-dir)
-        [[ $# -ge 2 ]] || die "--flake-dir requires an argument"
-        FLAKE_DIR="$2"
+      --etc-nixos-dir)
+        [[ $# -ge 2 ]] || die "--etc-nixos-dir requires an argument"
+        ETC_NIXOS_DIR="$2"
         shift 2
         ;;
       -h|--help)
@@ -168,28 +182,28 @@ apply_profile_flags() {
   esac
 }
 
+update_packages() {
+  local nixos_dir="$REPO_DIR/nixos"
+  [[ -f "$nixos_dir/flake.nix" ]] || die "Expected flake at $nixos_dir/flake.nix"
+
+  log "Updating flake inputs in $nixos_dir (nix flake update)..."
+  nix --extra-experimental-features "nix-command flakes" flake update --flake "$nixos_dir"
+
+  git -C "$REPO_DIR" add -- nixos/flake.lock
+  if git -C "$REPO_DIR" diff --cached --quiet -- nixos/flake.lock 2>/dev/null; then
+    ok "nixos/flake.lock already up to date."
+  else
+    git -C "$REPO_DIR" commit -m "chore(nix): update flake inputs" -- nixos/flake.lock
+    ok "Committed updated nixos/flake.lock (push with: git -C $REPO_DIR push)."
+  fi
+}
+
 preflight_checks() {
   if [[ "$DRY_RUN" != "true" ]]; then
     [[ "${EUID:-$(id -u)}" -ne 0 ]] || die "Do not run as root; run as your normal user."
     [[ -f /etc/NIXOS ]] || die "/etc/NIXOS not found. This installer only supports NixOS."
     command -v sudo >/dev/null 2>&1 || die "sudo is required."
     command -v nixos-rebuild >/dev/null 2>&1 || die "nixos-rebuild not found on PATH."
-  fi
-
-  if [[ "$DRY_RUN" != "true" && ! -f "$FLAKE_DIR/hardware-configuration.nix" ]]; then
-    warn "$FLAKE_DIR/hardware-configuration.nix not found."
-    if [[ "$ASSUME_YES" == "true" ]]; then
-      log "Generating hardware configuration with nixos-generate-config..."
-      sudo nixos-generate-config --dir "$FLAKE_DIR"
-    else
-      local ans=""
-      read -r -p "Run 'sudo nixos-generate-config --dir $FLAKE_DIR' now? [Y/n] " ans || ans="y"
-      if [[ -z "$ans" || "$ans" == [yY]* ]]; then
-        sudo nixos-generate-config --dir "$FLAKE_DIR"
-      else
-        die "Cannot continue without $FLAKE_DIR/hardware-configuration.nix."
-      fi
-    fi
   fi
 
   # Disk space advisory (full profile needs ~25 GB+; minimal needs ~10 GB+)
@@ -202,6 +216,33 @@ preflight_checks() {
   fi
 }
 
+# Needs HOST_HOSTNAME, so this runs after detect_host_defaults. Writes
+# straight into the repo (nixos/hosts/<hostname>-hardware-configuration.nix)
+# instead of /etc/nixos -- that path is this host's one and only copy.
+ensure_hardware_configuration() {
+  local hw_file="$REPO_DIR/nixos/hosts/${HOST_HOSTNAME}-hardware-configuration.nix"
+  [[ -f "$hw_file" ]] && return 0
+
+  warn "$hw_file not found."
+  local run_it="$ASSUME_YES"
+  if [[ "$ASSUME_YES" != "true" ]]; then
+    local ans=""
+    read -r -p "Run nixos-generate-config to detect this machine's hardware now? [Y/n] " ans || ans="y"
+    [[ -z "$ans" || "$ans" == [yY]* ]] && run_it="true" || run_it="false"
+  fi
+  [[ "$run_it" == "true" ]] || die "Cannot continue without $hw_file."
+
+  log "Generating hardware configuration with nixos-generate-config..."
+  local tmp_hw_dir
+  tmp_hw_dir="$(mktemp -d)"
+  sudo nixos-generate-config --dir "$tmp_hw_dir"
+  mkdir -p "$REPO_DIR/nixos/hosts"
+  sudo cp "$tmp_hw_dir/hardware-configuration.nix" "$hw_file"
+  sudo chown "$(id -u):$(id -g)" "$hw_file"
+  sudo rm -rf "$tmp_hw_dir"
+  ok "Wrote $hw_file"
+}
+
 detect_host_defaults() {
   HOST_USERNAME="${OVERRIDE_USERNAME:-$(id -un)}"
   HOST_USER_DESC="$(getent passwd "$HOST_USERNAME" 2>/dev/null | cut -d: -f5 | cut -d, -f1 || true)"
@@ -212,8 +253,8 @@ detect_host_defaults() {
   [[ -n "$HOST_HOSTNAME" ]] || HOST_HOSTNAME="inferna-nixos"
 
   HOST_REPO_DIR="$REPO_DIR"
-  HOST_FLAKE_DIR="$FLAKE_DIR"
-  HOST_STATE_VERSION="$(detect_state_version "$FLAKE_DIR/configuration.nix")"
+  HOST_FLAKE_DIR="$REPO_DIR/nixos"
+  HOST_STATE_VERSION="$(detect_state_version "$ETC_NIXOS_DIR/configuration.nix")"
   HOST_BOOTLOADER="${OVERRIDE_BOOTLOADER:-$(detect_bootloader)}"
   HOST_GRUB_DEVICE="$(detect_grub_device)"
   HOST_TIMEZONE="$(detect_timezone)"
@@ -282,7 +323,7 @@ print_summary() {
   printf '%s%s║              Inferna NixOS Bootstrap Summary             ║%s\n' "$C_BOLD" "$C_EMBER" "$C_RESET"
   printf '%s%s╚══════════════════════════════════════════════════════════╝%s\n' "$C_BOLD" "$C_EMBER" "$C_RESET"
   printf '  %sRepository%s   : %s\n' "$C_GOLD" "$C_RESET" "$HOST_REPO_DIR"
-  printf '  %sHost Flake%s   : %s/flake.nix\n' "$C_GOLD" "$C_RESET" "$HOST_FLAKE_DIR"
+  printf '  %sFlake%s         : %s (/etc/nixos symlinked here)\n' "$C_GOLD" "$C_RESET" "$HOST_FLAKE_DIR"
   printf '  %sHostname%s     : %s\n' "$C_GOLD" "$C_RESET" "$HOST_HOSTNAME"
   printf '  %sUser%s         : %s (%s)\n' "$C_GOLD" "$C_RESET" "$HOST_USERNAME" "$HOST_USER_DESC"
   printf '  %sProfile%s      : %s\n' "$C_GOLD" "$C_RESET" "$PROFILE"
@@ -314,6 +355,9 @@ main() {
 
   preflight_checks
   detect_host_defaults
+  if [[ "$DRY_RUN" != "true" ]]; then
+    ensure_hardware_configuration
+  fi
   interactive_review
   print_summary
 
@@ -324,12 +368,12 @@ main() {
   export HOST_GAMING HOST_OLLAMA HOST_JUPYTER HOST_DEV HOST_CONTAINERS HOST_CREATIVE3D
   export HOST_DEV_EXTRAS HOST_DAILY_APPS HOST_ANTIGRAVITY HOST_WHEEL_NEEDS_PW
 
-  local generated_flake
-  generated_flake="$(generate_host_flake)"
+  local generated_module
+  generated_module="$(generate_host_module)"
 
   if [[ "$DRY_RUN" == "true" ]]; then
-    log "Dry-run mode — generated $HOST_FLAKE_DIR/flake.nix:"
-    printf '%s\n' "$generated_flake"
+    log "Dry-run mode — generated nixos/hosts/${HOST_HOSTNAME}.nix:"
+    printf '%s\n' "$generated_module"
     exit 0
   fi
 
@@ -339,53 +383,52 @@ main() {
     [[ "$confirm" == [yY]* ]] || { echo "Aborted. Nothing changed."; exit 0; }
   fi
 
-  # Backup existing /etc/nixos cleanly (never touching hardware-configuration.nix in place).
-  # Guard against legacy setups where /etc/nixos is a symlink to $REPO_DIR/nixos:
-  # writing the generated wrapper flake through that symlink would overwrite
-  # $REPO_DIR/nixos/flake.nix and create a circular flake import.
-  local real_flake_dir real_repo_nixos
-  real_flake_dir="$(readlink -f "$FLAKE_DIR" 2>/dev/null || printf '%s' "$FLAKE_DIR")"
+  if [[ "$UPDATE_PACKAGES" == "true" ]]; then
+    update_packages
+  fi
+
+  local host_file="nixos/hosts/${HOST_HOSTNAME}.nix"
+  local hw_file="nixos/hosts/${HOST_HOSTNAME}-hardware-configuration.nix"
+  log "Writing $host_file..."
+  printf '%s\n' "$generated_module" > "$REPO_DIR/$host_file"
+
+  git -C "$REPO_DIR" add -- "$host_file" "$hw_file"
+  if git -C "$REPO_DIR" diff --cached --quiet -- "$host_file" "$hw_file" 2>/dev/null; then
+    ok "$host_file already up to date."
+  else
+    git -C "$REPO_DIR" commit -m "chore(nix): update host $HOST_HOSTNAME" -- "$host_file" "$hw_file"
+    ok "Committed $host_file (push with: git -C $REPO_DIR push)."
+  fi
+
+  # /etc/nixos is just a symlink into the repo's nixos/ dir -- nixos/flake.lock
+  # is the only lock file anywhere, for every machine.
+  local real_etc_nixos real_repo_nixos
+  real_etc_nixos="$(readlink -f "$ETC_NIXOS_DIR" 2>/dev/null || printf '%s' "$ETC_NIXOS_DIR")"
   real_repo_nixos="$(readlink -f "$REPO_DIR/nixos" 2>/dev/null || printf '%s' "$REPO_DIR/nixos")"
 
-  if [[ ! -L "$FLAKE_DIR" && "$real_flake_dir" == "$real_repo_nixos" ]]; then
-    die "Target --flake-dir ($FLAKE_DIR) is the same directory as $REPO_DIR/nixos; choose a separate host flake directory (e.g. /etc/nixos)."
-  fi
-
-  local ts backup_dir
-  ts="$(date +%Y%m%d-%H%M%S)"
-  backup_dir="${FLAKE_DIR}.backup-${ts}"
-  if [[ -L "$FLAKE_DIR" ]]; then
-    log "Detaching symlink $FLAKE_DIR (-> $real_flake_dir) and backing it up to $backup_dir..."
-    sudo mv "$FLAKE_DIR" "$backup_dir"
-    sudo mkdir -p "$FLAKE_DIR"
-    if [[ -f "$real_flake_dir/hardware-configuration.nix" ]]; then
-      sudo cp -a "$real_flake_dir/hardware-configuration.nix" "$FLAKE_DIR/hardware-configuration.nix"
-      ok "Copied hardware-configuration.nix into new $FLAKE_DIR directory"
-    fi
-    ok "Backup symlink saved at $backup_dir"
-  elif [[ -d "$FLAKE_DIR" ]]; then
-    log "Backing up $FLAKE_DIR to $backup_dir..."
-    sudo cp -a "$FLAKE_DIR" "$backup_dir"
-    ok "Backup created at $backup_dir"
+  if [[ -L "$ETC_NIXOS_DIR" && "$real_etc_nixos" == "$real_repo_nixos" ]]; then
+    ok "$ETC_NIXOS_DIR is already symlinked to $REPO_DIR/nixos."
   else
-    sudo mkdir -p "$FLAKE_DIR"
+    local ts backup_dir
+    ts="$(date +%Y%m%d-%H%M%S)"
+    backup_dir="${ETC_NIXOS_DIR}.backup-${ts}"
+    if [[ -L "$ETC_NIXOS_DIR" || -d "$ETC_NIXOS_DIR" ]]; then
+      log "Backing up existing $ETC_NIXOS_DIR to $backup_dir..."
+      sudo mv "$ETC_NIXOS_DIR" "$backup_dir"
+      ok "Backup saved at $backup_dir"
+    fi
+    log "Linking $ETC_NIXOS_DIR -> $REPO_DIR/nixos..."
+    sudo ln -s "$REPO_DIR/nixos" "$ETC_NIXOS_DIR"
   fi
-
-  log "Writing pure host flake to $FLAKE_DIR/flake.nix..."
-  printf '%s\n' "$generated_flake" | sudo tee "$FLAKE_DIR/flake.nix" >/dev/null
-  sudo chmod 644 "$FLAKE_DIR/flake.nix"
-
-  log "Locking host flake inputs..."
-  sudo nix --extra-experimental-features "nix-command flakes" flake update inferna --flake "$FLAKE_DIR"
 
   if [[ "$NO_REBUILD" == "true" ]]; then
-    ok "Host flake generated at $FLAKE_DIR/flake.nix (--no-rebuild set)."
+    ok "$host_file written and $ETC_NIXOS_DIR linked (--no-rebuild set)."
     exit 0
   fi
 
-  log "Applying NixOS configuration (pure flake build: $FLAKE_DIR#$HOST_HOSTNAME)..."
+  log "Applying NixOS configuration (pure flake build: $REPO_DIR/nixos#$HOST_HOSTNAME)..."
   sudo nixos-rebuild switch \
-    --flake "${FLAKE_DIR}#${HOST_HOSTNAME}" \
+    --flake "$REPO_DIR/nixos#${HOST_HOSTNAME}" \
     --option extra-experimental-features "nix-command flakes"
   ok "NixOS system configuration applied!"
 

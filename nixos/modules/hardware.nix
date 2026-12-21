@@ -13,14 +13,48 @@ let
   ];
   bootloader = config.dotfiles.bootloader;
 
+  # nixos/flake.lock (in the repo) is the single source of truth for every
+  # package version on every machine -- /etc/nixos is just a symlink into
+  # nixos/, not a separate copy. This is the only thing that actually fetches
+  # newer package versions; routine `inferna-rebuild` on its own just
+  # reapplies whatever nixos/flake.lock already says.
+  infernaUpdatePackages = pkgs.writeShellScriptBin "inferna-update-packages" ''
+    set -euo pipefail
+    repo="${config.dotfiles.repoPath}"
+    nixos_dir="$repo/nixos"
+    [[ -f "$nixos_dir/flake.nix" ]] || { echo "error: $nixos_dir/flake.nix not found" >&2; exit 1; }
+
+    if [[ $# -gt 0 ]]; then
+      echo "Updating flake input(s) in $nixos_dir: $*"
+    else
+      echo "Updating all flake inputs in $nixos_dir (nixpkgs + every package)..."
+    fi
+    nix --extra-experimental-features "nix-command flakes" flake update "$@" --flake "$nixos_dir"
+
+    git -C "$repo" add -- nixos/flake.lock
+    if git -C "$repo" diff --cached --quiet -- nixos/flake.lock 2>/dev/null; then
+      echo "nixos/flake.lock unchanged (already up to date)."
+    else
+      git -C "$repo" commit -m "chore(nix): update flake inputs" -- nixos/flake.lock
+      echo "Committed nixos/flake.lock. Review with: git -C $repo log -1 -p -- nixos/flake.lock"
+      echo "Push when ready: git -C $repo push"
+    fi
+  '';
+
   infernaRebuild = pkgs.writeShellScriptBin "inferna-rebuild" ''
     set -euo pipefail
-    flake_path="${config.dotfiles.flakePath}"
-    if [[ -f "$flake_path/flake.nix" ]] && grep -q 'inferna' "$flake_path/flake.nix"; then
-      echo "Updating local inferna flake input lock in $flake_path..."
-      sudo nix flake update inferna --flake "$flake_path"
-    fi
-    exec nh os switch "$flake_path" "$@"
+    args=()
+    for a in "$@"; do
+      case "$a" in
+        --update-packages)
+          inferna-update-packages
+          ;;
+        *)
+          args+=("$a")
+          ;;
+      esac
+    done
+    exec nh os switch "${config.dotfiles.flakePath}" "''${args[@]}"
   '';
 in
 {
@@ -58,7 +92,7 @@ in
     flakePath = lib.mkOption {
       type = lib.types.str;
       default = "/etc/nixos";
-      description = "Flake directory used by `nh os switch` and `inferna-rebuild`.";
+      description = "Flake directory used by `nh os switch` and `inferna-rebuild` (this machine's `~/inferna-dotfiles/nixos` checkout).";
     };
   };
 
@@ -135,6 +169,9 @@ in
       };
     };
 
-    environment.systemPackages = [ infernaRebuild ];
+    environment.systemPackages = [
+      infernaRebuild
+      infernaUpdatePackages
+    ];
   };
 }

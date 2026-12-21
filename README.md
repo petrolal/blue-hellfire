@@ -29,9 +29,9 @@ A cohesive obsidian, forged-iron, ember-orange, and molten-gold NixOS workstatio
 - **Terminal & TUI Suite ([`ghostty/`](ghostty/), [`fish/`](fish/), [`starship/`](starship/), [`fastfetch/`](fastfetch/)):**
   - **Ghostty** (`Ctrl + Alt + T`) + **Fish** (with preserved `~/.config/fish/user-fish.fish` local overrides) + **Starship** prompt.
   - Full Inferna TUI kit: **`btop`** (with GPU telemetry), **`yazi`** (`y` wrapper with Kitty image previews), **`cava`** (6-stop hellfire audio visualizer), **`eza`**, **`bat`**, **`zoxide`**, and **`fzf`**.
-- **Multi-Machine Portable NixOS Flake ([`nixos/modules/`](nixos/modules/), [`bootstrap.sh`](bootstrap.sh)):**
+- **Multi-Machine Portable NixOS Flake ([`nixos/modules/`](nixos/modules/), [`nixos/hosts/`](nixos/hosts/), [`bootstrap.sh`](bootstrap.sh)):**
   - Auto-detects Intel, AMD, dedicated NVIDIA, Intel/AMD + NVIDIA PRIME offload (PCI bus IDs), VMs, and UEFI (`systemd-boot`) vs BIOS (`grub`).
-  - Generates a **100% pure** `/etc/nixos/flake.nix` per machine (no `--impure` needed, keeps `~/inferna-dotfiles` clean for `git pull`).
+  - This repo's own `nixos/` is the only flake, for every machine — one `nixos/flake.lock`, no `--impure` needed. Each machine is one committed `nixos/hosts/<hostname>.nix`, auto-discovered by `nixos/flake.nix`; `/etc/nixos` is just a symlink into `nixos/`, never a separate copy.
   - Automatic first-login GNOME setup (`inferna-first-login` user service) applies themes, `dconf` extensions, and keybindings on first graphical login after reboot.
 
 ## Quick Install on Any Fresh NixOS Machine
@@ -49,13 +49,13 @@ What the bootstrapper does automatically:
    - **`full`** *(default)* — Complete workstation (GNOME 51 rice + Dev + Docker + Gaming + 3D/Image suite + Ollama)
    - **`dev`** — Developer desktop (GNOME 51 rice + Dev + Docker + Daily apps)
    - **`minimal`** — Pure Inferna rice only (GNOME 51, Plymouth, GDM, Ghostty, Fish, TUI suite, Firefox)
-4. Backs up `/etc/nixos`, writes a pure `/etc/nixos/flake.nix` pointing to your local `hardware-configuration.nix`, runs `nixos-rebuild switch`, and deploys dotfiles.
+4. Writes `nixos/hosts/<hostname>.nix` and `nixos/hosts/<hostname>-hardware-configuration.nix` into the repo and commits them, backs up whatever `/etc/nixos` was before and symlinks it to `~/inferna-dotfiles/nixos`, runs `nixos-rebuild switch`, and deploys dotfiles.
 5. After you **reboot** and log into GNOME, `inferna-first-login` automatically finishes applying the GNOME Shell theme, `extensions.dconf`, and `Ctrl+Alt+T` shortcut.
 
 ### Non-Interactive & Dry-Run Examples
 
 ```bash
-# Preview detected hardware and generated /etc/nixos/flake.nix without touching the system
+# Preview detected hardware and the generated nixos/hosts/<hostname>.nix without touching anything
 curl -fsSL https://raw.githubusercontent.com/petrolal/inferna-dotfiles/main/bootstrap.sh | bash -s -- --dry-run
 
 # Unattended full workstation install
@@ -63,6 +63,9 @@ curl -fsSL https://raw.githubusercontent.com/petrolal/inferna-dotfiles/main/boot
 
 # Unattended minimal rice install (great for laptops/VMs)
 curl -fsSL https://raw.githubusercontent.com/petrolal/inferna-dotfiles/main/bootstrap.sh | bash -s -- --yes --profile minimal
+
+# Fresh install with the newest package pins instead of whatever's committed
+curl -fsSL https://raw.githubusercontent.com/petrolal/inferna-dotfiles/main/bootstrap.sh | bash -s -- --yes --update-packages
 ```
 
 ### Manual Dotfiles-Only Redeploy
@@ -78,7 +81,9 @@ Replaced files are backed up to `~/.config/inferna-dotfiles-backup/<time>/`. Per
 
 | Command | Description |
 | --- | --- |
-| `inferna-rebuild` | Update local `/etc/nixos` flake lock and switch with `nh os switch` |
+| `inferna-rebuild` | Switch with `nh os switch` against this repo's `nixos/` (does **not** fetch newer packages by itself) |
+| `inferna-update-packages` | Bump every package pin in `nixos/flake.lock` (nixpkgs + everything) and commit — this is what actually pulls in newer versions; see [docs/package-maintenance.md](docs/package-maintenance.md) |
+| `inferna-rebuild --update-packages` | Update packages, then rebuild, in one step |
 | `inferna-theme Inferna` | Apply / live-reload the Inferna GNOME, GTK & cursor theme |
 | `inferna-extensions save` | Snapshot current GNOME extension dconf settings to the repo |
 | `ring3d` | Interactive high-resolution live 3D GLSL Inferna ring in Ghostty |
