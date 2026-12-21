@@ -9,6 +9,13 @@ if status is-interactive
     # Clean terminal startup (no default "Welcome to fish" banner)
     set -g fish_greeting
 
+    # Heads-up from the inferna-update-packages-timer (cleared by inferna-rebuild)
+    if test -f "$HOME/.local/state/inferna/update-available"
+        set_color f2a949
+        echo "󰚰 Inferna: new package pins committed — run 'inferna-rebuild' to apply."
+        set_color normal
+    end
+
     # Inferna syntax highlighting palette (overridable in user-fish.fish)
     set -g fish_color_normal f2e5d5
     set -g fish_color_command f2a949

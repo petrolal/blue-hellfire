@@ -22,6 +22,7 @@
     ./modules/ollama.nix
     ./modules/jupyter.nix
     ./modules/first-login.nix
+    ./modules/package-updates.nix
   ];
 
   system.stateVersion = lib.mkDefault "26.05";

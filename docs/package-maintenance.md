@@ -17,6 +17,7 @@
 | Get newer packages (nixpkgs, tarot-ide, claude-desktop, antigravity-nix, everything) | `inferna-update-packages` | Runs a full `nix flake update` in `nixos/` and commits `flake.lock` if it changed. Review the diff (`git -C ~/inferna-dotfiles log -1 -p`), then `git push` when happy. Pass explicit input names (`inferna-update-packages nixpkgs`) to bump just one instead of everything. |
 | Routine switch after a pull | `inferna-rebuild` | Applies whatever `nixos/flake.lock` already says. **Does not** fetch newer packages by itself. |
 | Both in one step | `inferna-rebuild --update-packages` | Runs `inferna-update-packages` first, then the normal rebuild. |
+| Automatic, in the background | *(nothing — it just happens)* | A `systemd --user` timer (`nixos/modules/package-updates.nix`, `dotfiles.packageUpdates.*`) runs `inferna-update-packages` weekly whenever you're logged in. It only checks + commits — it never runs `inferna-rebuild` for you. If it commits something, you get a desktop notification and a one-line heads-up next time you open a terminal (`~/.local/state/inferna/update-available`), until you run `inferna-rebuild` (which clears it). |
 
 ## Adding a new machine
 

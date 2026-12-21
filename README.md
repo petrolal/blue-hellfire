@@ -84,6 +84,7 @@ Replaced files are backed up to `~/.config/inferna-dotfiles-backup/<time>/`. Per
 | `inferna-rebuild` | Switch with `nh os switch` against this repo's `nixos/` (does **not** fetch newer packages by itself) |
 | `inferna-update-packages` | Bump every package pin in `nixos/flake.lock` (nixpkgs + everything) and commit — this is what actually pulls in newer versions; see [docs/package-maintenance.md](docs/package-maintenance.md) |
 | `inferna-rebuild --update-packages` | Update packages, then rebuild, in one step |
+| *(automatic, weekly)* | A user systemd timer runs `inferna-update-packages` in the background and notifies you if it committed something — see [docs/package-maintenance.md](docs/package-maintenance.md) |
 | `inferna-theme Inferna` | Apply / live-reload the Inferna GNOME, GTK & cursor theme |
 | `inferna-extensions save` | Snapshot current GNOME extension dconf settings to the repo |
 | `ring3d` | Interactive high-resolution live 3D GLSL Inferna ring in Ghostty |

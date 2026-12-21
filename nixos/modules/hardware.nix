@@ -54,7 +54,11 @@ let
           ;;
       esac
     done
-    exec nh os switch "${config.dotfiles.flakePath}" "''${args[@]}"
+    if nh os switch "${config.dotfiles.flakePath}" "''${args[@]}"; then
+      rm -f "''${XDG_STATE_HOME:-$HOME/.local/state}/inferna/update-available"
+    else
+      exit 1
+    fi
   '';
 in
 {
