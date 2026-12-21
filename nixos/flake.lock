@@ -139,11 +139,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797554222,
-        "narHash": "sha256-LM4nTvq/GzSikG+ZXY3IVueH3O/FblPQDia8CSG18lI=",
+        "lastModified": 1797889334,
+        "narHash": "sha256-JReKDO5xCJP/asPkajSuBqdukfFFihPe5RW70gDvx+c=",
         "owner": "petrolal",
         "repo": "tarot-ide",
-        "rev": "bff045c633037eb9c8baaab29bc14a501f82afc8",
+        "rev": "d743e5d05cbc90ef7ca5866c61bcfac40fc582b8",
         "type": "github"
       },
       "original": {
