@@ -9,10 +9,15 @@ if status is-interactive
     # Clean terminal startup (no default "Welcome to fish" banner)
     set -g fish_greeting
 
-    # Heads-up from the inferna-update-packages-timer (cleared by inferna-rebuild)
+    # Heads-up from the package-update-check timer (NixOS: inferna-update-packages-timer,
+    # cleared by inferna-rebuild; Fedora: inferna-check-updates, cleared by dnf upgrade)
     if test -f "$HOME/.local/state/inferna/update-available"
         set_color f2a949
-        echo "󰚰 Inferna: new package pins committed — run 'inferna-rebuild' to apply."
+        if test -f /etc/os-release; and grep -q '^ID=fedora' /etc/os-release
+            echo "󰚰 Inferna: package updates available — run 'sudo dnf upgrade' to apply."
+        else
+            echo "󰚰 Inferna: new package pins committed — run 'inferna-rebuild' to apply."
+        end
         set_color normal
     end
 
@@ -47,6 +52,12 @@ if status is-interactive
     # Smart directory jumper (zoxide)
     if command -q zoxide
         zoxide init fish | source
+    end
+
+    # Per-project toolchain pinning on Fedora (NixOS uses dev-init/jvm-init's
+    # shell.nix + direnv instead; mise is a no-op here if not installed).
+    if command -q mise
+        mise activate fish | source
     end
 
     # Inferna FZF theme (ember orange, crimson border, molten gold highlights)
