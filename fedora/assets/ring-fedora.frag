@@ -317,6 +317,48 @@ vec2 mapScene(vec3 p) {
 
     res = opU(res, vec2(dGlyph + metalBump, 1.0));
 
+    // Infinity ribbon wrapping behind the "f" -- loop centers/radius traced
+    // off the real logo's light-blue crescents the same way the glyph was:
+    // a top-right loop and a bottom-left loop on a diagonal axis, set back
+    // in Z so the raymarcher naturally shows the glyph in front of it where
+    // they overlap, exactly like the ribbon ducking behind the letter.
+    {
+        float loopR = 0.47;
+        float ringHalfW = 0.105;
+        float ringHalfZ = 0.05;
+        float ringZOff = -0.095;
+        vec2 loopCenters[2];
+        loopCenters[0] = vec2(0.65, 0.48);
+        loopCenters[1] = vec2(-0.65, -0.48);
+
+        float dRibbon = 1e5;
+        float dRibbonRivets = 1e5;
+        for (int li = 0; li < 2; li++) {
+            vec3 lp = vec3(p.xy - loopCenters[li], p.z - ringZOff);
+            float rad = length(lp.xy);
+            float ang = atan(lp.y, lp.x);
+
+            vec2 qRing = vec2(abs(rad - loopR) - ringHalfW, abs(lp.z) - ringHalfZ);
+            float dRing = length(max(qRing, 0.0)) + min(max(qRing.x, qRing.y), 0.0) - 0.01;
+
+            float cogStep = TAU / 24.0;
+            float cogAng = mod(ang + cogStep * 0.5, cogStep) - cogStep * 0.5;
+            vec3 pCog = vec3(rad - (loopR + ringHalfW + 0.016), cogAng * (loopR + ringHalfW), lp.z);
+            float dCog = sdRoundBox(pCog, vec3(0.02, 0.022, 0.026), 0.004);
+            dRing = min(dRing, dCog);
+            dRibbon = min(dRibbon, dRing);
+
+            for (int rI = 0; rI < 10; rI++) {
+                float rAng = float(rI) * (TAU / 10.0) + (li == 0 ? 0.0 : (TAU / 20.0));
+                float zSign = (mod(float(rI), 2.0) == 0.0) ? 1.0 : -1.0;
+                vec3 rv = vec3(loopR * cos(rAng), loopR * sin(rAng), zSign * ringHalfZ * 0.9);
+                dRibbonRivets = min(dRibbonRivets, length(lp - rv) - 0.018);
+            }
+        }
+        res = opU(res, vec2(dRibbon + metalBump, 1.0));
+        res = opU(res, vec2(dRibbonRivets + metalBump, 2.0));
+    }
+
     // Barbed spikes radiating off the glyph's outer silhouette -- sized to
     // read clearly, like the NixOS ring's spikes, not subtle pins.
     float dSpikes = 1e5;
@@ -335,6 +377,21 @@ vec2 mapScene(vec3 p) {
     dSpikes = min(dSpikes, sdSpikeAt(p, vec2(-0.38, -0.92), radians(215.0), 0.44, 0.072, 0.058));
     dSpikes = min(dSpikes, sdSpikeAt(p, vec2(-0.47, -1.05), radians(200.0), 0.40, 0.066, 0.052));
     dSpikes = min(dSpikes, sdSpikeAt(p, vec2(-0.49, -1.14), radians(260.0), 0.34, 0.060, 0.048));
+    // Spikes off the ribbon's exposed outer arcs (set back in Z to match
+    // the ribbon loops, same as the ring body itself).
+    {
+        vec3 pBack = vec3(p.xy, p.z - (-0.095));
+        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(1.010, 0.178), radians(-40.0), 0.22, 0.042, 0.034));
+        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(1.120, 0.480), radians(0.0), 0.22, 0.042, 0.034));
+        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(1.010, 0.782), radians(40.0), 0.22, 0.042, 0.034));
+        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(0.732, 0.943), radians(80.0), 0.22, 0.042, 0.034));
+        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(0.415, 0.887), radians(120.0), 0.22, 0.042, 0.034));
+        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(-1.010, -0.178), radians(140.0), 0.22, 0.042, 0.034));
+        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(-1.120, -0.480), radians(180.0), 0.22, 0.042, 0.034));
+        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(-1.010, -0.782), radians(220.0), 0.22, 0.042, 0.034));
+        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(-0.732, -0.943), radians(260.0), 0.22, 0.042, 0.034));
+        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(-0.415, -0.887), radians(300.0), 0.22, 0.042, 0.034));
+    }
     // Tip-continuation spikes so the two free ends (hook top, tail curl)
     // taper into a forged point instead of a rounded capsule cap.
     dSpikes = min(dSpikes, sdSpikeAt(p, H0, radians(66.0), 0.30, 0.050, 0.040));
