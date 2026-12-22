@@ -18,6 +18,10 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=../../scripts/lib/hardware.sh
 source "$REPO_DIR/scripts/lib/hardware.sh"
 RING_SRC="$REPO_DIR/nixos/pkgs/inferna-ring"
+# Fedora gets its own ring shape (a twin-loop "figure-8" echoing the Fedora
+# wallpaper's infinity motif) instead of NixOS's single hexagram ring -- same
+# main.c driver (reused, not NixOS-specific), different ring.frag.
+RING_FRAG="$REPO_DIR/fedora/assets/ring-fedora.frag"
 THEME_SRC="$REPO_DIR/nixos/pkgs/inferna-plymouth"
 THEME_DIR="/usr/share/plymouth/themes/inferna"
 RING_BIN="/usr/local/bin/inferna-ring"
@@ -30,7 +34,8 @@ build_inferna_ring() {
 
   local work
   work="$(mktemp -d)"
-  cp "$RING_SRC/main.c" "$RING_SRC/ring.frag" "$work/"
+  cp "$RING_SRC/main.c" "$work/"
+  cp "$RING_FRAG" "$work/ring.frag"
   local share_dir="/usr/local/share/inferna-ring"
   sudo install -d "$share_dir"
   sudo install -m 644 "$work/ring.frag" "$share_dir/ring.frag"

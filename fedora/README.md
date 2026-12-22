@@ -7,6 +7,13 @@ under `../nixos/` is read-write here, only read (shared assets: wallpaper,
 GDM CSS, the ring renderer source, the two custom GNOME extensions,
 `vscode-extensions/`).
 
+The 3D ring (Plymouth boot splash + the `ring3d`/fastfetch-startup terminal
+animation) renders a different shape per distro: NixOS keeps its single
+hexagram ring (`nixos/pkgs/inferna-ring/ring.frag`), Fedora renders a
+twin-loop "figure-8" (`fedora/assets/ring-fedora.frag`) echoing the infinity
+motif in `fedora/assets/wallpapers/fedora.jpeg`. Same `main.c` driver, two
+shaders.
+
 Run `./bootstrap.sh --help` for options (`--profile full|dev|minimal`,
 `--yes`, `--gpu <vendor>`). It runs every `modules/*.sh` script in order,
 then `../install.sh` for the shared rice layer (fish, ghostty, starship,
