@@ -48,6 +48,35 @@ install_release_binaries() {
   run_once bin-yamlfmt bash -c "curl -fsSL https://github.com/google/yamlfmt/releases/latest/download/yamlfmt_linux_amd64.tar.gz | tar -xz -C '$dest' yamlfmt"
   run_once bin-sonar-scanner bash -c "curl -fsSL -o /tmp/sonar.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-latest-linux-x64.zip && unzip -q -o /tmp/sonar.zip -d '$HOME/.local/share' && ln -sf '$HOME/.local/share'/sonar-scanner-*/bin/sonar-scanner '$dest/sonar-scanner' && rm /tmp/sonar.zip"
   run_once bin-mermaid-cli bash -c "npm install -g @mermaid-js/mermaid-cli"
+  run_once bin-awscli2 bash -c "
+    tmp=\$(mktemp -d)
+    curl -fsSL 'https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip' -o \"\$tmp/awscliv2.zip\"
+    unzip -q \"\$tmp/awscliv2.zip\" -d \"\$tmp\"
+    sudo \"\$tmp/aws/install\" --update
+    rm -rf \"\$tmp\"
+  "
+  run_once bin-aws-sam-cli bash -c "pip3 install --user aws-sam-cli"
+  run_once bin-glslls bash -c "npm install -g glsl-language-server"
+
+  # pnpm ships via Node's own corepack (already installed with nodejs), not
+  # a separate dnf/npm package.
+  run_once bin-pnpm bash -c "corepack enable pnpm && corepack prepare pnpm@latest --activate"
+
+  # GraalVM CE: available as a mise java backend, same mechanism as
+  # jvm-init/dev-init -- not a dnf package. Non-fatal: mise's exact version
+  # string drifts upstream, same caution as gaming.sh's xpadneo COPR lookup.
+  run_once bin-graalvm mise install java@graalvm-community-21 2>/dev/null \
+    || log "GraalVM CE: run 'mise install java@graalvm-community-21' (or a newer version) manually -- check 'mise ls-remote java' for current names"
+
+  # nixd (Nix language server, for editing nixos/*.nix from here too). It's
+  # only ever distributed via nixpkgs itself -- no Fedora package and no
+  # standalone release binary -- so it needs the Nix package manager
+  # present; doesn't make sense to install all of Nix just for this.
+  if command -v nix >/dev/null 2>&1; then
+    run_once bin-nixd nix profile install nixpkgs#nixd
+  else
+    log "nixd: skipped (needs the Nix package manager, which isn't installed here -- install it yourself first if you want nixd)"
+  fi
 }
 
 install_hashicorp_repo() {

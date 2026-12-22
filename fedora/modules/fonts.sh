@@ -20,7 +20,7 @@ install_fonts() {
   if ! marker_done nerd-fonts; then
     local tmp
     tmp="$(mktemp -d)"
-    for name in FiraCode Hack Meslo; do
+    for name in FiraCode Hack Meslo NerdFontsSymbolsOnly; do
       log "fetching $name Nerd Font"
       gh_release_download ryanoasis/nerd-fonts "^${name}\.zip$" "$tmp/$name.zip"
       unzip -q -o "$tmp/$name.zip" -d "$font_dir/$name"

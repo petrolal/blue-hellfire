@@ -25,6 +25,18 @@ mkdir -p "\$state_dir"
 [[ -f "\$marker" ]] && exit 0
 [[ -x "$REPO_DIR/install.sh" ]] || { echo "inferna-first-login: $REPO_DIR/install.sh not found" >&2; exit 0; }
 
+# Wait briefly for the GNOME user D-Bus session to be ready (this runs right
+# at graphical-session.target, which can race the session bus coming up).
+for _ in \$(seq 1 15); do
+  if [[ -n "\${DBUS_SESSION_BUS_ADDRESS:-}" ]] && dconf read / >/dev/null 2>&1 || [[ -S "\${XDG_RUNTIME_DIR:-/run/user/\$(id -u)}/bus" ]]; then
+    if [[ -z "\${DBUS_SESSION_BUS_ADDRESS:-}" && -S "\${XDG_RUNTIME_DIR:-/run/user/\$(id -u)}/bus" ]]; then
+      export DBUS_SESSION_BUS_ADDRESS="unix:path=\${XDG_RUNTIME_DIR:-/run/user/\$(id -u)}/bus"
+    fi
+    break
+  fi
+  sleep 1
+done
+
 "$REPO_DIR/install.sh" --yes
 
 if [[ -n "\${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then

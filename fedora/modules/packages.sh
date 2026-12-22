@@ -60,8 +60,10 @@ install_packages() {
     # java-latest-openjdk is the system default JDK; pin an exact per-project
     # version (21, etc.) with `jvm-init` (mise) instead of a dnf java-NN-openjdk
     # package -- Fedora regularly drops older java-NN-openjdk packages.
-    dnf_install java-latest-openjdk-devel jq lazygit \
-      shellcheck terraform # terraform needs HashiCorp's repo; see development.sh
+    dnf_install java-latest-openjdk-devel jq lazygit shellcheck
+    # terraform/terraform-ls need HashiCorp's repo, added by development.sh's
+    # install_hashicorp_repo (which also installs them) -- not here, since
+    # that repo doesn't exist yet when packages.sh runs.
     # grpcurl, grpcui, osv-scanner, tflint, trivy, lazydocker, stylua,
     # yamlfmt, sonar-scanner-cli: no Fedora package -- fetched as GitHub
     # release binaries by development.sh's dev_tool_binaries().
