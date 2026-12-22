@@ -10,8 +10,9 @@ GDM CSS, the ring renderer source, the two custom GNOME extensions,
 The 3D ring (Plymouth boot splash + the `ring3d`/fastfetch-startup terminal
 animation) renders a different shape per distro: NixOS keeps its single
 hexagram ring (`nixos/pkgs/inferna-ring/ring.frag`), Fedora renders a
-twin-loop "figure-8" (`fedora/assets/ring-fedora.frag`) echoing the infinity
-motif in `fedora/assets/wallpapers/fedora.jpeg`. Same `main.c` driver, two
+forged, barbed version of Fedora's actual "f" mark
+(`fedora/assets/ring-fedora.frag`, centerline traced directly off the real
+logo: hook, stem, crossbar, tapering tail-curl). Same `main.c` driver, two
 shaders.
 
 Run `./bootstrap.sh --help` for options (`--profile full|dev|minimal`,

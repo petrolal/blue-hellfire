@@ -257,81 +257,103 @@ vec2 opU(vec2 a, vec2 b) {
     return (a.x < b.x) ? a : b;
 }
 
-// --- Fedora Twin-Loop Barbed Infinity SDF -----------------------------------
-vec2 mapScene(vec3 pWorld) {
+// Tapered 2D capsule: distance to the segment a-b, radius lerped ra->rb.
+float sdTaperSeg(vec2 p, vec2 a, vec2 b, float ra, float rb) {
+    vec2 pa = p - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+    return length(pa - ba * h) - mix(ra, rb, h);
+}
+
+// Flat forged-plate cross-section: the tapered capsule's rounded XY
+// profile, intersected with a flat Z slab.
+float sdGlyphSeg(vec3 p, vec2 a, vec2 b, float ra, float rb, float halfZ) {
+    float d2 = sdTaperSeg(p.xy, a, b, ra, rb);
+    return max(d2, abs(p.z) - halfZ);
+}
+
+// A single barbed spike rooted at `pos`, pointing outward along `angle`.
+float sdSpikeAt(vec3 p, vec2 pos, float angle, float len, float baseW, float baseZ) {
+    vec2 q = rot2(-angle) * (p.xy - pos);
+    return sdSpearSpike(vec3(q, p.z), 0.0, len, baseW, baseZ);
+}
+
+// --- Fedora "f" Glyph, Forged & Barbed, Traced From the Real Logo ----------
+vec2 mapScene(vec3 p) {
     vec2 res = vec2(1e5, 0.0);
+    float metalBump = (noise3(p * 28.0) - 0.5) * 0.0028;
+    float hz = 0.085;
 
-    float metalBump = (noise3(pWorld * 28.0) - 0.5) * 0.0028;
+    // Centerline points traced directly off Fedora's official mark (hook,
+    // stem, crossbar, tapering tail-curl) -- not a generic ring/infinity.
+    vec2 H0 = vec2( 0.481,  1.113);
+    vec2 H1 = vec2( 0.413,  0.963);
+    vec2 H2 = vec2( 0.325,  0.838);
+    vec2 H3 = vec2( 0.181,  0.813);
+    vec2 H4 = vec2( 0.000,  0.538);
+    vec2 S2 = vec2( 0.000,  0.138);
+    vec2 S3 = vec2( 0.000, -0.138);
+    vec2 S4 = vec2( 0.000, -0.513);
+    vec2 C2 = vec2(-0.138, -0.788);
+    vec2 C3 = vec2(-0.400, -0.938);
+    vec2 C4 = vec2(-0.475, -1.088);
+    vec2 C5 = vec2(-0.488, -1.113);
+    vec2 CBL = vec2(-0.556, 0.0);
+    vec2 CBR = vec2( 0.556, 0.0);
+    float rMid = 0.145;
 
-    float loopR = 0.46;
-    float ringHalfW = 0.034;
-    float ringHalfZ = 0.044;
-    float yc = 0.40;
+    float dGlyph = 1e5;
+    dGlyph = min(dGlyph, sdGlyphSeg(p, H0, H1, 0.028, 0.10, hz));
+    dGlyph = min(dGlyph, sdGlyphSeg(p, H1, H2, 0.10, 0.135, hz));
+    dGlyph = min(dGlyph, sdGlyphSeg(p, H2, H3, 0.135, rMid, hz));
+    dGlyph = min(dGlyph, sdGlyphSeg(p, H3, H4, rMid, rMid, hz));
+    dGlyph = min(dGlyph, sdGlyphSeg(p, H4, S2, rMid, rMid, hz));
+    dGlyph = min(dGlyph, sdGlyphSeg(p, S2, S3, rMid, rMid, hz));
+    dGlyph = min(dGlyph, sdGlyphSeg(p, S3, S4, rMid, rMid, hz));
+    dGlyph = min(dGlyph, sdGlyphSeg(p, S4, C2, rMid, 0.135, hz));
+    dGlyph = min(dGlyph, sdGlyphSeg(p, C2, C3, 0.135, 0.11, hz));
+    dGlyph = min(dGlyph, sdGlyphSeg(p, C3, C4, 0.11, 0.07, hz));
+    dGlyph = min(dGlyph, sdGlyphSeg(p, C4, C5, 0.07, 0.024, hz));
+    dGlyph = min(dGlyph, sdGlyphSeg(p, CBL, CBR, rMid, rMid, hz));
 
-    // Fedora's real mark is an asymmetric infinity, not a straight stacked
-    // "8": the two loops sit on a diagonal axis, not directly above/below
-    // each other. Rotate the whole assembly onto that diagonal.
-    float skew = 0.40;
-    vec2 pSkew = rot2(skew) * pWorld.xy;
-    vec3 p = vec3(pSkew, pWorld.z);
+    res = opU(res, vec2(dGlyph + metalBump, 1.0));
 
-    // 1) Two overlapping forged-iron hoops stacked into a figure-8
-    for (int li = 0; li < 2; li++) {
-        float s = (li == 0) ? 1.0 : -1.0;
-        vec3 lp = p - vec3(0.0, yc * s, 0.0);
-        float rad = length(lp.xy);
-        float ang = atan(lp.y, lp.x);
+    // Barbed spikes radiating off the glyph's outer silhouette -- sized to
+    // read clearly, like the NixOS ring's spikes, not subtle pins.
+    float dSpikes = 1e5;
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(0.455, 1.02), radians(65.0), 0.46, 0.075, 0.060));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(0.375, 0.90), radians(95.0), 0.46, 0.075, 0.060));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(0.295, 0.83), radians(125.0), 0.44, 0.072, 0.058));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(0.195, 0.82), radians(165.0), 0.40, 0.068, 0.054));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(0.145, 0.40), radians(0.0), 0.40, 0.068, 0.054));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(-0.145, 0.35), radians(180.0), 0.40, 0.068, 0.054));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(0.52, 0.05), radians(20.0), 0.46, 0.075, 0.060));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(0.52, -0.05), radians(-20.0), 0.46, 0.075, 0.060));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(-0.52, 0.05), radians(160.0), 0.46, 0.075, 0.060));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(-0.52, -0.05), radians(200.0), 0.46, 0.075, 0.060));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(0.145, -0.30), radians(0.0), 0.40, 0.068, 0.054));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(-0.15, -0.80), radians(250.0), 0.40, 0.068, 0.054));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(-0.38, -0.92), radians(215.0), 0.44, 0.072, 0.058));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(-0.47, -1.05), radians(200.0), 0.40, 0.066, 0.052));
+    dSpikes = min(dSpikes, sdSpikeAt(p, vec2(-0.49, -1.14), radians(260.0), 0.34, 0.060, 0.048));
+    // Tip-continuation spikes so the two free ends (hook top, tail curl)
+    // taper into a forged point instead of a rounded capsule cap.
+    dSpikes = min(dSpikes, sdSpikeAt(p, H0, radians(66.0), 0.30, 0.050, 0.040));
+    dSpikes = min(dSpikes, sdSpikeAt(p, C5, radians(246.0), 0.24, 0.042, 0.034));
+    res = opU(res, vec2(dSpikes + metalBump, 1.0));
 
-        vec2 qRing = vec2(abs(rad - loopR) - ringHalfW, abs(lp.z) - ringHalfZ);
-        float dRing = length(max(qRing, 0.0)) + min(max(qRing.x, qRing.y), 0.0) - 0.008;
-        dRing = max(dRing, (abs(rad - loopR) * 0.65 + abs(lp.z) * 0.75) - (ringHalfW * 0.65 + ringHalfZ * 0.56));
-
-        float cogStep = TAU / 28.0;
-        float cogAng = mod(ang + cogStep * 0.5, cogStep) - cogStep * 0.5;
-        vec3 pCog = vec3(rad - (loopR + ringHalfW + 0.014), cogAng * (loopR + ringHalfW), lp.z);
-        float dCog = sdRoundBox(pCog, vec3(0.017, 0.019, 0.023), 0.004);
-        dRing = min(dRing, dCog);
-
-        res = opU(res, vec2(dRing + metalBump, 1.0));
-
-        // 8 barbed spear-spikes ringing each loop
-        float nSpikes = 8.0;
-        float sIdx = floor((ang + PI / nSpikes) / (TAU / nSpikes));
-        float la = ang - sIdx * (TAU / nSpikes);
-        vec3 pSp = vec3(rad * cos(la), rad * sin(la), lp.z);
-        bool isCardinal = (mod(sIdx, 2.0) == 0.0);
-        float tipR = isCardinal ? 0.72 : 0.63;
-        float baseW = isCardinal ? 0.052 : 0.044;
-        float baseZ = isCardinal ? 0.040 : 0.034;
-        float dSp = sdSpearSpike(pSp, loopR - 0.015, tipR, baseW, baseZ);
-        res = opU(res, vec2(dSp + metalBump, 1.0));
-
-        // rivets studding the hoop
-        float dRivets = 1e5;
-        for (int r = 0; r < 8; r++) {
-            float rAng = float(r) * (TAU / 8.0) + (li == 0 ? 0.0 : (TAU / 16.0));
-            float zSign = (mod(float(r), 2.0) == 0.0) ? 1.0 : -1.0;
-            vec3 rv = vec3(loopR * cos(rAng), loopR * sin(rAng), zSign * ringHalfZ * 0.9);
-            dRivets = min(dRivets, length(lp - rv) - 0.016);
-        }
-        res = opU(res, vec2(dRivets + metalBump, 2.0));
+    // Rivets studding the plate.
+    float dRivets = 1e5;
+    vec2 rivetPos[10];
+    rivetPos[0] = H1; rivetPos[1] = H3; rivetPos[2] = S2; rivetPos[3] = S3;
+    rivetPos[4] = mix(S3, S4, 0.5); rivetPos[5] = C2; rivetPos[6] = C3;
+    rivetPos[7] = CBL + vec2(0.05, 0.0); rivetPos[8] = CBR - vec2(0.05, 0.0);
+    rivetPos[9] = mix(H4, S2, 0.5);
+    for (int i = 0; i < 10; i++) {
+        float zSign = (mod(float(i), 2.0) == 0.0) ? 1.0 : -1.0;
+        vec3 rv = vec3(rivetPos[i], zSign * hz * 0.85);
+        dRivets = min(dRivets, length(p - rv) - 0.017);
     }
-
-    // 2) Chunky forged cross-brace welding the two hoops together at the
-    // waist -- a solid diagonal gusset, not a thin stud, matching the
-    // wallpaper's thick center plate.
-    {
-        vec2 cpA = rot2(0.785) * p.xy;
-        float dClaspA = sdForgedBar(vec3(cpA, p.z), -0.20, 0.20, 0.0, 0.040, 0.044, 0.0);
-        vec2 cpB = rot2(-0.785) * p.xy;
-        float dClaspB = sdForgedBar(vec3(cpB, p.z), -0.20, 0.20, 0.0, 0.040, 0.044, 0.0);
-        float dClasp = min(dClaspA, dClaspB);
-        res = opU(res, vec2(dClasp + metalBump, 1.0));
-
-        vec2 dp = rot2(0.785) * p.xy;
-        float dStud = sdRoundBox(vec3(dp, p.z), vec3(0.095, 0.095, 0.040), 0.012);
-        res = opU(res, vec2(dStud + metalBump, 2.0));
-    }
+    res = opU(res, vec2(dRivets + metalBump, 2.0));
 
     return res;
 }
