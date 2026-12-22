@@ -358,7 +358,7 @@ vec2 mapScene(vec3 p) {
                 dRibbonRivets = min(dRibbonRivets, length(lp - rv) - 0.018);
             }
         }
-        res = opU(res, vec2(dRibbon + metalBump, 3.0));
+        res = opU(res, vec2(dRibbon + metalBump, 1.0));
         res = opU(res, vec2(dRibbonRivets + metalBump, 2.0));
     }
 
@@ -402,7 +402,7 @@ vec2 mapScene(vec3 p) {
         dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(-0.732, -0.943), radians(260.0), 0.22, 0.042, 0.034));
         dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(-0.415, -0.887), radians(300.0), 0.22, 0.042, 0.034));
     }
-    res = opU(res, vec2(dRibbonSpikes + metalBump, 3.0));
+    res = opU(res, vec2(dRibbonSpikes + metalBump, 1.0));
 
     // Rivets studding the plate.
     float dRivets = 1e5;
@@ -642,22 +642,7 @@ vec4 renderSample(vec2 fragCoord) {
         float flicker = 0.90 + 0.10 * sin(loopPhase * TAU * 4.0 + p.x * 2.5);
 
         vec3 surfCol;
-        if (hitMat > 2.5) {
-            // Infinity ribbon: cold blued-steel, distinct from the glyph's
-            // warm iron -- same two-tone split as the real logo's white f
-            // over a blue ribbon, so the two pieces read as separate
-            // objects instead of one fused blob.
-            float pulse = 0.85 + 0.15 * sin(loopPhase * TAU * 2.0 + atan(p.y, p.x) * 4.0);
-            vec3 l1 = normalize(vec3(-0.55, 0.78, 0.85));
-            float diff = max(dot(n, l1), 0.0);
-            float spec = pow(max(dot(n, normalize(l1 + v)), 0.0), 72.0);
-            float fresnel = pow(1.0 - max(dot(n, v), 0.0), 2.4);
-            vec3 baseSteel = vec3(0.028, 0.040, 0.062);
-            vec3 blueSheen = mix(vec3(0.075, 0.120, 0.210), vec3(0.130, 0.195, 0.320), pulse);
-            surfCol = baseSteel * (0.35 + 0.85 * diff)
-                    + blueSheen * (0.30 + 0.46 * diff)
-                    + vec3(0.55, 0.68, 0.92) * (spec * 0.75 + fresnel * 0.40);
-        } else {
+        {
             float dCenter = mapScene(p).x;
             float edgeWear = clamp(abs(mapScene(p + n * 0.014).x - dCenter - 0.014) * 52.0, 0.0, 1.0);
 
