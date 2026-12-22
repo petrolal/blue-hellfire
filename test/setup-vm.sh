@@ -24,7 +24,7 @@ die()  { printf '\033[1;31m!!\033[0m %s\n' "$*" >&2; exit 1; }
 
 command -v virt-install >/dev/null 2>&1 || {
   die "virt-install not found. Run this first (no permanent NixOS change needed):
-  nix shell nixpkgs#virt-manager nixpkgs#qemu nixpkgs#swtpm nixpkgs#OVMF
+  nix shell nixpkgs#virt-manager nixpkgs#virt-viewer nixpkgs#qemu nixpkgs#swtpm nixpkgs#OVMF
 then re-run this script from inside that shell."
 }
 
@@ -70,6 +70,11 @@ fi
 [[ -f "$OVMF_CODE" ]] || die "could not locate OVMF_CODE.fd -- run inside 'nix shell nixpkgs#OVMF' or pass OVMF_CODE=/path/to/OVMF_CODE.fd"
 log "using UEFI firmware: $OVMF_CODE"
 
+# Fedora Workstation's Live ISO doesn't have the classic netinst tree
+# layout (.treeinfo, images/pxeboot/vmlinuz) virt-install's --location
+# auto-detects -- its kernel/initrd live at boot/x86_64/loader/{linux,initrd}
+# instead, so point --location at them explicitly. (Verified against
+# Fedora-Workstation-Live-45; re-check this path if it ever changes.)
 log "starting virt-install for $VM_NAME (this opens a console; Ctrl+] to detach without stopping the VM)"
 virt-install \
   --name "$VM_NAME" \
@@ -81,7 +86,7 @@ virt-install \
   --network network=default,model=virtio \
   --graphics spice \
   --boot "loader=$OVMF_CODE,loader_ro=yes,loader_type=pflash,loader_secure=no,nvram_template=$OVMF_VARS_TEMPLATE" \
-  --location "$ISO_PATH" \
+  --location "$ISO_PATH,kernel=boot/x86_64/loader/linux,initrd=boot/x86_64/loader/initrd" \
   --initrd-inject="$SCRIPT_DIR/kickstart.ks" \
   --extra-args "inst.ks=file:/kickstart.ks console=tty0 console=ttyS0,115200n8" \
   --console pty,target_type=serial \

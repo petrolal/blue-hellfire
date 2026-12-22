@@ -9,7 +9,7 @@ way to check the hardware-specific pieces a VM can't).
 One-time setup (no permanent NixOS config change -- a transient shell):
 
 ```bash
-nix shell nixpkgs#virt-manager nixpkgs#qemu nixpkgs#swtpm nixpkgs#OVMF
+nix shell nixpkgs#virt-manager nixpkgs#virt-viewer nixpkgs#qemu nixpkgs#swtpm nixpkgs#OVMF
 ```
 
 Download a Fedora Workstation ISO yourself from
