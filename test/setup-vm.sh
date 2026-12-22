@@ -75,6 +75,11 @@ log "using UEFI firmware: $OVMF_CODE"
 # auto-detects -- its kernel/initrd live at boot/x86_64/loader/{linux,initrd}
 # instead, so point --location at them explicitly. (Verified against
 # Fedora-Workstation-Live-45; re-check this path if it ever changes.)
+#
+# --network user: QEMU usermode (SLIRP) networking. No system libvirtd is
+# running here, so virt-install connects as qemu:///session, which has no
+# "default" NAT network the way qemu:///system does -- user-mode works out
+# of the box (outbound-only, which is all a package install needs).
 log "starting virt-install for $VM_NAME (this opens a console; Ctrl+] to detach without stopping the VM)"
 virt-install \
   --name "$VM_NAME" \
@@ -83,7 +88,7 @@ virt-install \
   --osinfo detect=on,require=off \
   --disk "path=$DISK_PATH,bus=virtio" \
   --filesystem "type=mount,source=$REPO_DIR,target=infernarepo,mode=mapped,readonly=on" \
-  --network network=default,model=virtio \
+  --network user,model=virtio \
   --graphics spice \
   --boot "loader=$OVMF_CODE,loader_ro=yes,loader_type=pflash,loader_secure=no,nvram_template=$OVMF_VARS_TEMPLATE" \
   --location "$ISO_PATH,kernel=boot/x86_64/loader/linux,initrd=boot/x86_64/loader/initrd" \

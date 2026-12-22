@@ -10,7 +10,9 @@ text
 lang en_US.UTF-8
 keyboard us
 timezone America/Sao_Paulo --utc
-network --bootif --activate --hostname=inferna-fedora-test
+# --bootif expects a PXE-set BOOTIF= kernel arg, which doesn't apply to
+# virt-install's --location-based boot -- just activate the first NIC.
+network --device=link --activate --hostname=inferna-fedora-test
 firewall --disabled
 selinux --enforcing
 
