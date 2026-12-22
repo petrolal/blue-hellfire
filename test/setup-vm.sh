@@ -53,6 +53,23 @@ fi
 
 [[ -e /dev/kvm ]] || log "warning: /dev/kvm not found -- install will run under emulation (slow)"
 
+# virt-install's `--boot uefi` shorthand looks up OVMF via libvirt's firmware
+# descriptors, which a plain `nix shell nixpkgs#OVMF` doesn't register on
+# NixOS -- resolve the Nix store path directly and pass it explicitly.
+OVMF_CODE="${OVMF_CODE:-}"
+OVMF_VARS_TEMPLATE="${OVMF_VARS_TEMPLATE:-}"
+for d in /nix/store/*-OVMF-[0-9]*-fd /usr/share/OVMF /usr/share/edk2/ovmf /usr/share/edk2-ovmf; do
+  [[ -n "$OVMF_CODE" ]] && break
+  [[ -f "$d/FV/OVMF_CODE.fd" ]] && { OVMF_CODE="$d/FV/OVMF_CODE.fd"; OVMF_VARS_TEMPLATE="$d/FV/OVMF_VARS.fd"; break; }
+  [[ -f "$d/OVMF_CODE.fd" ]] && { OVMF_CODE="$d/OVMF_CODE.fd"; OVMF_VARS_TEMPLATE="$d/OVMF_VARS.fd"; break; }
+done
+if [[ -z "$OVMF_CODE" ]]; then
+  OVMF_CODE="$(nix build --no-link --print-out-paths 'nixpkgs#OVMF.fd' 2>/dev/null | head -1)/FV/OVMF_CODE.fd"
+  OVMF_VARS_TEMPLATE="$(dirname "$OVMF_CODE")/OVMF_VARS.fd"
+fi
+[[ -f "$OVMF_CODE" ]] || die "could not locate OVMF_CODE.fd -- run inside 'nix shell nixpkgs#OVMF' or pass OVMF_CODE=/path/to/OVMF_CODE.fd"
+log "using UEFI firmware: $OVMF_CODE"
+
 log "starting virt-install for $VM_NAME (this opens a console; Ctrl+] to detach without stopping the VM)"
 virt-install \
   --name "$VM_NAME" \
@@ -63,7 +80,7 @@ virt-install \
   --filesystem "type=mount,source=$REPO_DIR,target=infernarepo,mode=mapped,readonly=on" \
   --network network=default,model=virtio \
   --graphics spice \
-  --boot uefi \
+  --boot "loader=$OVMF_CODE,loader_ro=yes,loader_type=pflash,loader_secure=no,nvram_template=$OVMF_VARS_TEMPLATE" \
   --location "$ISO_PATH" \
   --initrd-inject="$SCRIPT_DIR/kickstart.ks" \
   --extra-args "inst.ks=file:/kickstart.ks console=tty0 console=ttyS0,115200n8" \
