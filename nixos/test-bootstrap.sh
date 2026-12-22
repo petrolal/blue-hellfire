@@ -5,8 +5,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-# shellcheck source=scripts/lib/hardware.sh
-source "$SCRIPT_DIR/lib/hardware.sh"
+# shellcheck source=../lib/hardware.sh
+source "$REPO_DIR/lib/hardware.sh"
 
 passed=0
 failed=0
@@ -37,9 +37,9 @@ echo "==> 1. Bash syntax checks"
 for f in \
   "$REPO_DIR/bootstrap.sh" \
   "$REPO_DIR/install.sh" \
-  "$REPO_DIR/scripts/bootstrap.sh" \
-  "$REPO_DIR/scripts/lib/hardware.sh" \
-  "$REPO_DIR/scripts/test-bootstrap.sh"; do
+  "$REPO_DIR/nixos/bootstrap.sh" \
+  "$REPO_DIR/lib/hardware.sh" \
+  "$REPO_DIR/nixos/test-bootstrap.sh"; do
   bash -n "$f"
   assert_eq "bash -n $(basename "$f")" "0" "$?"
 done
@@ -104,7 +104,7 @@ assert_eq "sysfs fallback intelBusId" "PCI:0:2:0" "$DETECTED_INTEL_BUS_ID"
 assert_eq "sysfs fallback nvidiaBusId" "PCI:1:0:0" "$DETECTED_NVIDIA_BUS_ID"
 
 echo "==> 4. Host flake generation & dry-run end-to-end"
-dry_out="$("$REPO_DIR/scripts/bootstrap.sh" --dry-run --yes --profile minimal --hostname test-vm --user alice --gpu vm --bootloader grub)"
+dry_out="$("$REPO_DIR/nixos/bootstrap.sh" --dry-run --yes --profile minimal --hostname test-vm --user alice --gpu vm --bootloader grub)"
 assert_contains "dry-run sets hostname" 'hostname = "test-vm";' "$dry_out"
 assert_contains "dry-run sets username" 'username = "alice";' "$dry_out"
 assert_contains "dry-run sets bootloader grub" 'bootloader = "grub";' "$dry_out"

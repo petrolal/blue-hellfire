@@ -5,8 +5,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-# shellcheck source=scripts/lib/hardware.sh
-source "$SCRIPT_DIR/lib/hardware.sh"
+# shellcheck source=../lib/hardware.sh
+source "$REPO_DIR/lib/hardware.sh"
 
 # Defaults
 ASSUME_YES="${INFERNA_YES:-false}"

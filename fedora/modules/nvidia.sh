@@ -10,8 +10,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 source lib/common.sh
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-# shellcheck source=../../scripts/lib/hardware.sh
-source "$REPO_DIR/scripts/lib/hardware.sh"
+# shellcheck source=../../lib/hardware.sh
+source "$REPO_DIR/lib/hardware.sh"
 
 : "${PRIME_INTEL_BUS_ID:=}"
 : "${PRIME_AMDGPU_BUS_ID:=}"

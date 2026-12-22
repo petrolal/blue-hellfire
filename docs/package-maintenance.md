@@ -6,7 +6,7 @@
 
 - `/etc/nixos` is just a **symlink** to `~/inferna-dotfiles/nixos`. There is no separate wrapper flake, no second `flake.lock` anywhere else, and `nixos-rebuild`/`inferna-rebuild` always evaluate the repo's own `nixos#<hostname>` directly.
 - Each real machine is one file, `nixos/hosts/<hostname>.nix` (plus `nixos/hosts/<hostname>-hardware-configuration.nix`), committed to git. `nixos/flake.nix` auto-discovers every file in `nixos/hosts/` and turns it into a `nixosConfigurations` entry.
-- `scripts/bootstrap.sh` writes/updates these two files directly in the repo (and commits them) instead of generating anything outside it. It then makes sure `/etc/nixos` is a symlink into `nixos/`, backing up whatever used to be there first.
+- `nixos/bootstrap.sh` writes/updates these two files directly in the repo (and commits them) instead of generating anything outside it. It then makes sure `/etc/nixos` is a symlink into `nixos/`, backing up whatever used to be there first.
 
 ## Lifecycle
 

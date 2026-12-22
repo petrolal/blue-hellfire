@@ -15,8 +15,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 source lib/common.sh
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-# shellcheck source=../../scripts/lib/hardware.sh
-source "$REPO_DIR/scripts/lib/hardware.sh"
+# shellcheck source=../../lib/hardware.sh
+source "$REPO_DIR/lib/hardware.sh"
 RING_SRC="$REPO_DIR/nixos/pkgs/inferna-ring"
 # Fedora gets its own ring shape (a twin-loop "figure-8" echoing the Fedora
 # wallpaper's infinity motif) instead of NixOS's single hexagram ring -- same

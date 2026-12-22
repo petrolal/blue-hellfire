@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Inferna Dotfiles — One-line multi-machine bootstrapper (NixOS or Fedora,
 # detected via /etc/NIXOS / /etc/os-release and dispatched to
-# scripts/bootstrap.sh or fedora/bootstrap.sh respectively)
+# nixos/bootstrap.sh or fedora/bootstrap.sh respectively)
 #
 # Usage (from a freshly formatted NixOS or Fedora machine):
 #   curl -fsSL https://raw.githubusercontent.com/petrolal/inferna-dotfiles/main/bootstrap.sh | bash
@@ -28,9 +28,9 @@ main() {
     exit 1
   fi
 
-  local installer_rel="scripts/bootstrap.sh"
+  local installer_rel="nixos/bootstrap.sh"
   if [[ -f /etc/NIXOS ]]; then
-    installer_rel="scripts/bootstrap.sh"
+    installer_rel="nixos/bootstrap.sh"
   elif [[ -f /etc/os-release ]] && grep -q '^ID=fedora' /etc/os-release; then
     installer_rel="fedora/bootstrap.sh"
   else

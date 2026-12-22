@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Inferna Fedora Dotfiles — Installer. Fedora counterpart of
-# scripts/bootstrap.sh (NixOS); runs fedora/modules/*.sh in order, then
-# ../install.sh for the shared rice layer. Mirrors scripts/bootstrap.sh's
+# nixos/bootstrap.sh (NixOS); runs fedora/modules/*.sh in order, then
+# ../install.sh for the shared rice layer. Mirrors nixos/bootstrap.sh's
 # --profile/--yes/--gpu conventions where they make sense.
 set -euo pipefail
 
@@ -55,8 +55,8 @@ if [[ ! -f /etc/os-release ]] || ! grep -q '^ID=fedora' /etc/os-release; then
   die "this script is Fedora-only (bootstrap.sh dispatches by /etc/os-release)"
 fi
 
-# shellcheck source=../scripts/lib/hardware.sh
-source "$REPO_DIR/scripts/lib/hardware.sh"
+# shellcheck source=../lib/hardware.sh
+source "$REPO_DIR/lib/hardware.sh"
 if [[ -n "$OVERRIDE_GPU" ]]; then
   DETECTED_GPU_VENDOR="$OVERRIDE_GPU"
 else
