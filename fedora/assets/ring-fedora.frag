@@ -258,15 +258,22 @@ vec2 opU(vec2 a, vec2 b) {
 }
 
 // --- Fedora Twin-Loop Barbed Infinity SDF -----------------------------------
-vec2 mapScene(vec3 p) {
+vec2 mapScene(vec3 pWorld) {
     vec2 res = vec2(1e5, 0.0);
 
-    float metalBump = (noise3(p * 28.0) - 0.5) * 0.0028;
+    float metalBump = (noise3(pWorld * 28.0) - 0.5) * 0.0028;
 
     float loopR = 0.46;
     float ringHalfW = 0.034;
     float ringHalfZ = 0.044;
     float yc = 0.40;
+
+    // Fedora's real mark is an asymmetric infinity, not a straight stacked
+    // "8": the two loops sit on a diagonal axis, not directly above/below
+    // each other. Rotate the whole assembly onto that diagonal.
+    float skew = 0.40;
+    vec2 pSkew = rot2(skew) * pWorld.xy;
+    vec3 p = vec3(pSkew, pWorld.z);
 
     // 1) Two overlapping forged-iron hoops stacked into a figure-8
     for (int li = 0; li < 2; li++) {
@@ -310,17 +317,19 @@ vec2 mapScene(vec3 p) {
         res = opU(res, vec2(dRivets + metalBump, 2.0));
     }
 
-    // 2) Forged clasp welding the two hoops together at the waist
+    // 2) Chunky forged cross-brace welding the two hoops together at the
+    // waist -- a solid diagonal gusset, not a thin stud, matching the
+    // wallpaper's thick center plate.
     {
         vec2 cpA = rot2(0.785) * p.xy;
-        float dClaspA = sdForgedBar(vec3(cpA, p.z), -0.14, 0.14, 0.0, 0.026, 0.034, 0.0);
+        float dClaspA = sdForgedBar(vec3(cpA, p.z), -0.20, 0.20, 0.0, 0.040, 0.044, 0.0);
         vec2 cpB = rot2(-0.785) * p.xy;
-        float dClaspB = sdForgedBar(vec3(cpB, p.z), -0.14, 0.14, 0.0, 0.026, 0.034, 0.0);
+        float dClaspB = sdForgedBar(vec3(cpB, p.z), -0.20, 0.20, 0.0, 0.040, 0.044, 0.0);
         float dClasp = min(dClaspA, dClaspB);
         res = opU(res, vec2(dClasp + metalBump, 1.0));
 
         vec2 dp = rot2(0.785) * p.xy;
-        float dStud = sdRoundBox(vec3(dp, p.z), vec3(0.068, 0.068, 0.034), 0.010);
+        float dStud = sdRoundBox(vec3(dp, p.z), vec3(0.095, 0.095, 0.040), 0.012);
         res = opU(res, vec2(dStud + metalBump, 2.0));
     }
 
