@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Spins up a throwaway Fedora Workstation VM to test fedora/bootstrap.sh
+# against, before wiping real hardware. Kickstart (kickstart.ks) automates
+# only the base Fedora install; the host's dotfiles checkout is live-shared
+# into the VM read-only via virtio-9p, so editing fedora/*.sh on the host
+# shows up instantly inside the VM -- no rebuild/re-clone loop. See
+# test/README.md for the full workflow and what this can't verify
+# (NVIDIA/PRIME, real-GPU Plymouth rendering -- needs a live-USB test on
+# the actual laptop for those).
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+VM_DIR="$SCRIPT_DIR/.vm"
+VM_NAME="${VM_NAME:-inferna-fedora-test}"
+DISK_PATH="$VM_DIR/$VM_NAME.qcow2"
+DISK_SIZE="${DISK_SIZE:-40}"
+RAM_MB="${RAM_MB:-8192}"
+VCPUS="${VCPUS:-4}"
+ISO_PATH="${FEDORA_ISO:-${1:-}}"
+
+log()  { printf '\033[1;33m==>\033[0m %s\n' "$*"; }
+die()  { printf '\033[1;31m!!\033[0m %s\n' "$*" >&2; exit 1; }
+
+command -v virt-install >/dev/null 2>&1 || {
+  die "virt-install not found. Run this first (no permanent NixOS change needed):
+  nix shell nixpkgs#virt-manager nixpkgs#qemu nixpkgs#swtpm nixpkgs#OVMF
+then re-run this script from inside that shell."
+}
+
+if [[ -z "$ISO_PATH" ]]; then
+  die "Usage: $0 <path-to-Fedora-Workstation-Live-or-netinst.iso>
+  (or: FEDORA_ISO=/path/to.iso $0)
+
+Download the ISO yourself from the official Fedora Workstation download
+page (fedoraproject.org/workstation/download) -- this script doesn't
+fetch it for you, since the exact release/URL changes over time."
+fi
+[[ -f "$ISO_PATH" ]] || die "ISO not found: $ISO_PATH"
+
+mkdir -p "$VM_DIR"
+
+if virsh dominfo "$VM_NAME" >/dev/null 2>&1; then
+  die "A VM named '$VM_NAME' already exists. Remove it first:
+  virsh destroy $VM_NAME 2>/dev/null; virsh undefine $VM_NAME --nvram
+  rm -f '$DISK_PATH'"
+fi
+
+if [[ ! -f "$DISK_PATH" ]]; then
+  log "creating $DISK_SIZE GB disk at $DISK_PATH"
+  qemu-img create -f qcow2 "$DISK_PATH" "${DISK_SIZE}G"
+fi
+
+[[ -e /dev/kvm ]] || log "warning: /dev/kvm not found -- install will run under emulation (slow)"
+
+log "starting virt-install for $VM_NAME (this opens a console; Ctrl+] to detach without stopping the VM)"
+virt-install \
+  --name "$VM_NAME" \
+  --memory "$RAM_MB" \
+  --vcpus "$VCPUS" \
+  --osinfo detect=on,require=off \
+  --disk "path=$DISK_PATH,bus=virtio" \
+  --filesystem "type=mount,source=$REPO_DIR,target=infernarepo,mode=mapped,readonly=on" \
+  --network network=default,model=virtio \
+  --graphics spice \
+  --boot uefi \
+  --location "$ISO_PATH" \
+  --initrd-inject="$SCRIPT_DIR/kickstart.ks" \
+  --extra-args "inst.ks=file:/kickstart.ks console=tty0 console=ttyS0,115200n8" \
+  --console pty,target_type=serial \
+  --noreboot
+
+log "Kickstart install finished. Starting the VM for first boot..."
+virsh start "$VM_NAME"
+
+cat <<EOF
+
+Done. Connect to the desktop with:
+  virt-viewer $VM_NAME   # or: virsh console $VM_NAME  (text console)
+
+Log in as 'tester' / 'inferna-test' (test-only credentials, local VM only).
+Then, in a terminal inside the VM:
+  cd /mnt/inferna-dotfiles
+  ./fedora/bootstrap.sh --profile full
+
+Host edits to fedora/*.sh appear in the VM immediately (it's a live
+read-only 9p share) -- no need to recreate the VM to retry a fix.
+
+To wipe and start over from a clean Fedora install:
+  virsh destroy $VM_NAME; virsh undefine $VM_NAME --nvram
+  rm -f '$DISK_PATH'
+  $0 "$ISO_PATH"
+EOF

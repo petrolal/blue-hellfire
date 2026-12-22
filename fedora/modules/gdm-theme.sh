@@ -12,7 +12,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 source lib/common.sh
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-WALLPAPER="$REPO_DIR/nixos/assets/wallpapers/inferna.jpeg"
+WALLPAPER="$REPO_DIR/fedora/assets/wallpapers/fedora.jpeg"
 GDM_CSS="$REPO_DIR/nixos/assets/gdm/gdm.css"
 BLUR_SIGMA="${BLUR_SIGMA:-42}"
 BRIGHTNESS="${BRIGHTNESS:-0.65}"

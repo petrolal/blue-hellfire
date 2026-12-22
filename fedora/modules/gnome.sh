@@ -78,7 +78,7 @@ apply_gsettings() {
   gsettings set org.gnome.desktop.default-applications.terminal exec 'ghostty'
   gsettings set org.gnome.desktop.default-applications.terminal exec-arg '-e'
 
-  local wallpaper="$REPO_DIR/nixos/assets/wallpapers/inferna.jpeg"
+  local wallpaper="$REPO_DIR/fedora/assets/wallpapers/fedora.jpeg"
   gsettings set org.gnome.desktop.background picture-uri "file://$wallpaper"
   gsettings set org.gnome.desktop.background picture-uri-dark "file://$wallpaper"
   gsettings set org.gnome.desktop.background picture-options 'zoom'
