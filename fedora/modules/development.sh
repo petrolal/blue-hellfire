@@ -18,7 +18,16 @@ install_base_tools() {
   # system-wide gradle; java-latest-openjdk-devel is the system default JDK
   # (pin exact per-project versions with jvm-init/mise, not a dnf java-NN-openjdk
   # package -- Fedora drops older ones regularly).
-  dnf_install direnv gnupg2 pinentry-gnome3 maven java-latest-openjdk-devel tomcat
+  dnf_install direnv gnupg2 pinentry-gnome3 maven java-latest-openjdk-devel tomcat lombok
+
+  # Installing pinentry-gnome3 doesn't make gpg-agent use it by itself --
+  # point it there explicitly (matches programs.gnupg.agent.pinentryPackage
+  # in development.nix).
+  mkdir -p "$HOME/.gnupg"
+  if ! grep -q '^pinentry-program' "$HOME/.gnupg/gpg-agent.conf" 2>/dev/null; then
+    echo "pinentry-program $(command -v pinentry-gnome3)" >> "$HOME/.gnupg/gpg-agent.conf"
+    gpgconf --reload gpg-agent 2>/dev/null || true
+  fi
 
   if ! command -v mise >/dev/null 2>&1; then
     curl -fsSL https://mise.run | sh

@@ -42,6 +42,9 @@ install_terminal_and_desktop() {
     dnf_install ghostty
   fi
 
+  # Native GNOME archive manager.
+  dnf_install file-roller
+
   mkdir -p "$HOME/.local/share/xdg-terminals"
   cat > "$HOME/.config/xdg-terminals.list" <<'EOF'
 com.mitchellh.ghostty.desktop

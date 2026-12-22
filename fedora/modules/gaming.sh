@@ -9,6 +9,13 @@ install_gaming() {
   rpmfusion_enable
   dnf_install steam gamemode
 
+  # Steam Remote Play ports (matches programs.steam.remotePlay.openFirewall
+  # in gaming.nix); firewalld blocks these by default on Fedora.
+  if command -v firewall-cmd >/dev/null 2>&1; then
+    sudo firewall-cmd --permanent --add-port=27036/tcp --add-port=27031-27036/udp
+    sudo firewall-cmd --reload
+  fi
+
   # Only a couple of nixos/modules/gaming.nix's retroarch.withCores list
   # exist as RPM Fusion libretro-* subpackages under those names (core
   # naming/availability drifts a lot release to release) -- the Flatpak

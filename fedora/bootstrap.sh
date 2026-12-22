@@ -88,6 +88,7 @@ cd "$SCRIPT_DIR"
 run_module() { log "--- $1 ---"; bash "modules/$1"; }
 
 run_module packages.sh
+run_module networking.sh
 run_module desktop.sh
 run_module fonts.sh
 run_module gnome.sh

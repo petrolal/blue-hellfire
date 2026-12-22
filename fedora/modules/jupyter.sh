@@ -75,6 +75,22 @@ if [[ ! -x "\$venv/bin/python" ]]; then
 fi
 "\$venv/bin/pip" install -q --upgrade pip jupyterlab ipykernel ipywidgets uv
 
+# Dark theme + JetBrains Mono Nerd Font as the code font (matches jupyter.nix's
+# overrides.json, applied declaratively there via labSettingsDir).
+settings_dir="\$venv/share/jupyter/lab/settings"
+mkdir -p "\$settings_dir"
+cat > "\$settings_dir/overrides.json" <<'JSONEOF'
+{
+  "@jupyterlab/apputils-extension:themes": {
+    "theme": "JupyterLab Dark",
+    "theme-scrollbars": true,
+    "overrides": {
+      "code-font-family": "'JetBrainsMono Nerd Font', monospace"
+    }
+  }
+}
+JSONEOF
+
 export VIRTUAL_ENV="\$venv"
 export PATH="\$venv/bin:\$PATH"
 

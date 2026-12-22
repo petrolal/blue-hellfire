@@ -45,5 +45,40 @@ INFERNA_DOTFILES=$REPO_DIR
 EOF
 }
 
+# Fedora equivalent of the shell bit of nixos/modules/users.nix (fish as the
+# default login shell). Sudo stays Fedora's normal password-required
+# behavior -- declined porting NixOS's passwordless wheelNeedsPassword=false.
+configure_user() {
+  local fish_path
+  fish_path="$(command -v fish || true)"
+  if [[ -n "$fish_path" && "$SHELL" != "$fish_path" ]]; then
+    grep -qxF "$fish_path" /etc/shells || echo "$fish_path" | sudo tee -a /etc/shells > /dev/null
+    sudo chsh -s "$fish_path" "$USER"
+    log "default shell set to fish ($fish_path) -- takes effect on next login"
+  fi
+}
+
+# Generically-useful bits of nixos/modules/hardware.nix that aren't
+# NixOS-specific (bootloader/zram/fwupd config is handled by Anaconda/Fedora
+# Workstation defaults already and isn't repeated here).
+configure_hardware_extras() {
+  # WebHID / QMK / VIA keyboard configurators (e.g. qmk.top, usevia.app).
+  sudo tee /etc/udev/rules.d/70-inferna-qmk-via.rules > /dev/null <<'EOF'
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", MODE="0666", TAG+="uaccess", TAG+="udev-acl"
+EOF
+  sudo udevadm control --reload-rules
+
+  # Thermal management on Intel laptops.
+  if [[ "${DETECTED_GPU_VENDOR:-}" == "intel" || "${DETECTED_GPU_VENDOR:-}" == hybrid-intel-* ]]; then
+    dnf_install thermald
+    sudo systemctl enable --now thermald
+  fi
+
+  # SSD trim timer.
+  sudo systemctl enable --now fstrim.timer
+}
+
 configure_desktop
+configure_user
+configure_hardware_extras
 log "desktop.sh done"

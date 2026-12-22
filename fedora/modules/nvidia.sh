@@ -23,6 +23,12 @@ install_nvidia_driver() {
   log "akmod-nvidia installed -- reboot once, then 'modinfo nvidia' to confirm it built"
 }
 
+# Matches nixos/modules/nvidia.nix's boot.kernelParams: unconditional whenever
+# dotfiles.nvidia.enable is true, not just under PRIME offload.
+configure_kernel_params() {
+  sudo grubby --update-kernel=ALL --args="nvidia_drm.modeset=1 nvidia_drm.fbdev=1" 2>/dev/null || true
+}
+
 configure_prime() {
   [[ -n "$PRIME_NVIDIA_BUS_ID" ]] || { log "no PRIME bus IDs set, skipping offload config"; return 0; }
 
@@ -38,12 +44,10 @@ export __VK_LAYER_NV_optimus=NVIDIA_only
 exec "$@"
 EOF
   chmod +x "$HOME/.local/bin/inferna-nvidia-offload"
-
-  # Kernel modeset params matching dotfiles.nvidia's boot.kernelParams.
-  sudo grubby --update-kernel=ALL --args="nvidia_drm.modeset=1 nvidia_drm.fbdev=1" 2>/dev/null || true
   log "Use 'inferna-nvidia-offload <command>' to run something on the NVIDIA GPU."
 }
 
 install_nvidia_driver
+configure_kernel_params
 configure_prime
 log "nvidia.sh done"

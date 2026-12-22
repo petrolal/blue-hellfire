@@ -21,7 +21,8 @@ set -euo pipefail
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/inferna"
 mkdir -p "$state_dir"
 
-if ! sudo dnf check-update -q >/dev/null 2>&1; then
+dnf_opts=(--setopt="cachedir=$state_dir/dnf-cache")
+if ! dnf check-update -q "${dnf_opts[@]}" >/dev/null 2>&1; then
   # dnf check-update exits 100 when updates are available (not an error).
   date -Is > "$state_dir/update-available"
   notify-send -a "Inferna" "Package updates ready" "Run 'sudo dnf upgrade' to apply." 2>/dev/null || true
