@@ -38,6 +38,15 @@ fetch it for you, since the exact release/URL changes over time."
 fi
 [[ -f "$ISO_PATH" ]] || die "ISO not found: $ISO_PATH"
 
+# The live initrd needs root=live:CDLABEL=<volume label> + rd.live.image to
+# find and mount its own squashfs root -- without it dracut can't find a
+# root filesystem at all and drops to an emergency shell. Read the label
+# directly off the ISO9660 volume descriptor (no mount needed) instead of
+# hardcoding one Fedora release's label.
+ISO_LABEL="$(blkid -o value -s LABEL "$ISO_PATH" 2>/dev/null || true)"
+[[ -n "$ISO_LABEL" ]] || die "could not read a volume label from $ISO_PATH -- is it a valid Fedora ISO?"
+log "ISO volume label: $ISO_LABEL"
+
 mkdir -p "$VM_DIR"
 
 if virsh dominfo "$VM_NAME" >/dev/null 2>&1; then
@@ -93,7 +102,7 @@ virt-install \
   --boot "loader=$OVMF_CODE,loader_ro=yes,loader_type=pflash,loader_secure=no,nvram_template=$OVMF_VARS_TEMPLATE" \
   --location "$ISO_PATH,kernel=boot/x86_64/loader/linux,initrd=boot/x86_64/loader/initrd" \
   --initrd-inject="$SCRIPT_DIR/kickstart.ks" \
-  --extra-args "inst.ks=file:/kickstart.ks console=tty0 console=ttyS0,115200n8" \
+  --extra-args "inst.ks=file:/kickstart.ks root=live:CDLABEL=$ISO_LABEL rd.live.image console=tty0 console=ttyS0,115200n8" \
   --console pty,target_type=serial \
   --noreboot
 
