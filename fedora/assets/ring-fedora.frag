@@ -326,7 +326,10 @@ vec2 mapScene(vec3 p) {
         float loopR = 0.47;
         float ringHalfW = 0.105;
         float ringHalfZ = 0.05;
-        float ringZOff = -0.095;
+        // The glyph occupies z in [-hz, hz] (hz = 0.085); keep the ribbon's
+        // front face a clear gap behind that, not overlapping it, so the two
+        // pieces read as separate objects instead of fused/colliding ones.
+        float ringZOff = -0.16;
         vec2 loopCenters[2];
         loopCenters[0] = vec2(0.65, 0.48);
         loopCenters[1] = vec2(-0.65, -0.48);
@@ -355,7 +358,7 @@ vec2 mapScene(vec3 p) {
                 dRibbonRivets = min(dRibbonRivets, length(lp - rv) - 0.018);
             }
         }
-        res = opU(res, vec2(dRibbon + metalBump, 1.0));
+        res = opU(res, vec2(dRibbon + metalBump, 3.0));
         res = opU(res, vec2(dRibbonRivets + metalBump, 2.0));
     }
 
@@ -377,26 +380,29 @@ vec2 mapScene(vec3 p) {
     dSpikes = min(dSpikes, sdSpikeAt(p, vec2(-0.38, -0.92), radians(215.0), 0.44, 0.072, 0.058));
     dSpikes = min(dSpikes, sdSpikeAt(p, vec2(-0.47, -1.05), radians(200.0), 0.40, 0.066, 0.052));
     dSpikes = min(dSpikes, sdSpikeAt(p, vec2(-0.49, -1.14), radians(260.0), 0.34, 0.060, 0.048));
-    // Spikes off the ribbon's exposed outer arcs (set back in Z to match
-    // the ribbon loops, same as the ring body itself).
-    {
-        vec3 pBack = vec3(p.xy, p.z - (-0.095));
-        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(1.010, 0.178), radians(-40.0), 0.22, 0.042, 0.034));
-        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(1.120, 0.480), radians(0.0), 0.22, 0.042, 0.034));
-        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(1.010, 0.782), radians(40.0), 0.22, 0.042, 0.034));
-        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(0.732, 0.943), radians(80.0), 0.22, 0.042, 0.034));
-        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(0.415, 0.887), radians(120.0), 0.22, 0.042, 0.034));
-        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(-1.010, -0.178), radians(140.0), 0.22, 0.042, 0.034));
-        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(-1.120, -0.480), radians(180.0), 0.22, 0.042, 0.034));
-        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(-1.010, -0.782), radians(220.0), 0.22, 0.042, 0.034));
-        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(-0.732, -0.943), radians(260.0), 0.22, 0.042, 0.034));
-        dSpikes = min(dSpikes, sdSpikeAt(pBack, vec2(-0.415, -0.887), radians(300.0), 0.22, 0.042, 0.034));
-    }
     // Tip-continuation spikes so the two free ends (hook top, tail curl)
     // taper into a forged point instead of a rounded capsule cap.
     dSpikes = min(dSpikes, sdSpikeAt(p, H0, radians(66.0), 0.30, 0.050, 0.040));
     dSpikes = min(dSpikes, sdSpikeAt(p, C5, radians(246.0), 0.24, 0.042, 0.034));
     res = opU(res, vec2(dSpikes + metalBump, 1.0));
+
+    // Spikes off the ribbon's exposed outer arcs -- own material (blue
+    // steel), set back in Z to match the ribbon loops themselves.
+    float dRibbonSpikes = 1e5;
+    {
+        vec3 pBack = vec3(p.xy, p.z - (-0.16));
+        dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(1.010, 0.178), radians(-40.0), 0.22, 0.042, 0.034));
+        dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(1.120, 0.480), radians(0.0), 0.22, 0.042, 0.034));
+        dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(1.010, 0.782), radians(40.0), 0.22, 0.042, 0.034));
+        dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(0.732, 0.943), radians(80.0), 0.22, 0.042, 0.034));
+        dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(0.415, 0.887), radians(120.0), 0.22, 0.042, 0.034));
+        dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(-1.010, -0.178), radians(140.0), 0.22, 0.042, 0.034));
+        dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(-1.120, -0.480), radians(180.0), 0.22, 0.042, 0.034));
+        dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(-1.010, -0.782), radians(220.0), 0.22, 0.042, 0.034));
+        dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(-0.732, -0.943), radians(260.0), 0.22, 0.042, 0.034));
+        dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(-0.415, -0.887), radians(300.0), 0.22, 0.042, 0.034));
+    }
+    res = opU(res, vec2(dRibbonSpikes + metalBump, 3.0));
 
     // Rivets studding the plate.
     float dRivets = 1e5;
@@ -637,17 +643,20 @@ vec4 renderSample(vec2 fragCoord) {
 
         vec3 surfCol;
         if (hitMat > 2.5) {
-            // 3D Floating Runes: warm burnt rust-orange / forged copper (crisp & readable!)
+            // Infinity ribbon: cold blued-steel, distinct from the glyph's
+            // warm iron -- same two-tone split as the real logo's white f
+            // over a blue ribbon, so the two pieces read as separate
+            // objects instead of one fused blob.
             float pulse = 0.85 + 0.15 * sin(loopPhase * TAU * 2.0 + atan(p.y, p.x) * 4.0);
             vec3 l1 = normalize(vec3(-0.55, 0.78, 0.85));
             float diff = max(dot(n, l1), 0.0);
-            float spec = pow(max(dot(n, normalize(l1 + v)), 0.0), 56.0);
+            float spec = pow(max(dot(n, normalize(l1 + v)), 0.0), 72.0);
             float fresnel = pow(1.0 - max(dot(n, v), 0.0), 2.4);
-            vec3 baseCopper = vec3(0.16, 0.055, 0.022);
-            vec3 rustEmber  = mix(vec3(0.46, 0.135, 0.032), vec3(0.68, 0.21, 0.048), pulse);
-            surfCol = baseCopper * (0.35 + 0.85 * diff)
-                    + rustEmber * (0.28 + 0.44 * diff)
-                    + vec3(0.88, 0.40, 0.16) * (spec * 0.75 + fresnel * 0.34);
+            vec3 baseSteel = vec3(0.028, 0.040, 0.062);
+            vec3 blueSheen = mix(vec3(0.075, 0.120, 0.210), vec3(0.130, 0.195, 0.320), pulse);
+            surfCol = baseSteel * (0.35 + 0.85 * diff)
+                    + blueSheen * (0.30 + 0.46 * diff)
+                    + vec3(0.55, 0.68, 0.92) * (spec * 0.75 + fresnel * 0.40);
         } else {
             float dCenter = mapScene(p).x;
             float edgeWear = clamp(abs(mapScene(p + n * 0.014).x - dCenter - 0.014) * 52.0, 0.0, 1.0);
