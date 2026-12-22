@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Inferna NixOS Dotfiles — One-line multi-machine bootstrapper
+# Inferna Dotfiles — One-line multi-machine bootstrapper (NixOS or Fedora,
+# detected via /etc/NIXOS / /etc/os-release and dispatched to
+# scripts/bootstrap.sh or fedora/bootstrap.sh respectively)
 #
-# Usage (from a freshly formatted NixOS machine):
+# Usage (from a freshly formatted NixOS or Fedora machine):
 #   curl -fsSL https://raw.githubusercontent.com/petrolal/inferna-dotfiles/main/bootstrap.sh | bash
 #
 # Non-interactive / profile examples:
@@ -26,8 +28,13 @@ main() {
     exit 1
   fi
 
-  if [[ ! -f /etc/NIXOS ]]; then
-    echo "Error: /etc/NIXOS not found. This installer targets NixOS machines." >&2
+  local installer_rel="scripts/bootstrap.sh"
+  if [[ -f /etc/NIXOS ]]; then
+    installer_rel="scripts/bootstrap.sh"
+  elif [[ -f /etc/os-release ]] && grep -q '^ID=fedora' /etc/os-release; then
+    installer_rel="fedora/bootstrap.sh"
+  else
+    echo "Error: this installer targets NixOS (/etc/NIXOS) or Fedora (/etc/os-release ID=fedora) machines." >&2
     exit 1
   fi
 
@@ -61,7 +68,7 @@ main() {
     run_git clone --branch "$branch" "$repo_url" "$repo_dir"
   fi
 
-  local installer="$repo_dir/scripts/bootstrap.sh"
+  local installer="$repo_dir/$installer_rel"
   if [[ ! -f "$installer" ]]; then
     echo "Error: Expected installer script at $installer" >&2
     exit 1
