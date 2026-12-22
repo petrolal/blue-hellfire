@@ -358,7 +358,7 @@ vec2 mapScene(vec3 p) {
                 dRibbonRivets = min(dRibbonRivets, length(lp - rv) - 0.018);
             }
         }
-        res = opU(res, vec2(dRibbon + metalBump, 1.0));
+        res = opU(res, vec2(dRibbon + metalBump, 3.0));
         res = opU(res, vec2(dRibbonRivets + metalBump, 2.0));
     }
 
@@ -402,7 +402,7 @@ vec2 mapScene(vec3 p) {
         dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(-0.732, -0.943), radians(260.0), 0.22, 0.042, 0.034));
         dRibbonSpikes = min(dRibbonSpikes, sdSpikeAt(pBack, vec2(-0.415, -0.887), radians(300.0), 0.22, 0.042, 0.034));
     }
-    res = opU(res, vec2(dRibbonSpikes + metalBump, 1.0));
+    res = opU(res, vec2(dRibbonSpikes + metalBump, 3.0));
 
     // Rivets studding the plate.
     float dRivets = 1e5;
@@ -649,10 +649,17 @@ vec4 renderSample(vec2 fragCoord) {
             vec3 ironDeep  = vec3(0.040, 0.017, 0.012);
             vec3 ironRust  = vec3(0.115, 0.048, 0.030);
             vec3 edgeSteel = vec3(0.45,  0.26,  0.18);
+            // Ribbon shares the glyph's exact metal/lighting model, just a
+            // red base pigment instead of brown-rust, so it stays one
+            // material family (forged metal) rather than a different
+            // substance -- only the color differs.
+            bool isRibbon = hitMat > 2.5;
+            vec3 baseDeep = isRibbon ? vec3(0.075, 0.010, 0.008) : ironDeep;
+            vec3 baseRust = isRibbon ? vec3(0.300, 0.038, 0.026) : ironRust;
 
-            vec3 albedo = mix(ironDeep, ironRust, grain * 0.85);
+            vec3 albedo = mix(baseDeep, baseRust, grain * 0.85);
             albedo = mix(albedo, edgeSteel, edgeWear * 0.65);
-            if (hitMat > 1.5) {
+            if (hitMat > 1.5 && hitMat < 2.5) {
                 albedo = mix(albedo, edgeSteel, 0.50);
             }
 
