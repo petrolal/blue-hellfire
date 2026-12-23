@@ -46,6 +46,7 @@ reset_theme() {
     gsettings reset org.gnome.desktop.interface gtk-theme 2>/dev/null || true
     gsettings reset org.gnome.desktop.interface cursor-theme 2>/dev/null || true
     gsettings reset org.gnome.desktop.interface cursor-size 2>/dev/null || true
+    gsettings reset org.gnome.desktop.interface monospace-font-name 2>/dev/null || true
     gsettings reset org.gnome.desktop.background picture-uri 2>/dev/null || true
     gsettings reset org.gnome.desktop.background picture-uri-dark 2>/dev/null || true
     gsettings reset org.gnome.desktop.screensaver picture-uri 2>/dev/null || true
@@ -89,7 +90,7 @@ apply_theme() {
   fi
 
   # Load optional theme metadata
-  local COLOR_SCHEME="" ACCENT_COLOR="" GTK_THEME="" CURSOR_THEME="" CURSOR_SIZE="" WALLPAPER=""
+  local COLOR_SCHEME="" ACCENT_COLOR="" GTK_THEME="" CURSOR_THEME="" CURSOR_SIZE="" MONOSPACE_FONT="" WALLPAPER=""
   if [[ -f "$src/theme.env" ]]; then
     # shellcheck source=/dev/null
     source "$src/theme.env"
@@ -118,6 +119,7 @@ apply_theme() {
     [[ -n "$GTK_THEME" ]] && gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME" 2>/dev/null || true
     [[ -n "$CURSOR_THEME" ]] && gsettings set org.gnome.desktop.interface cursor-theme "$CURSOR_THEME" 2>/dev/null || true
     [[ -n "$CURSOR_SIZE" ]] && gsettings set org.gnome.desktop.interface cursor-size "$CURSOR_SIZE" 2>/dev/null || true
+    [[ -n "$MONOSPACE_FONT" ]] && gsettings set org.gnome.desktop.interface monospace-font-name "$MONOSPACE_FONT" 2>/dev/null || true
 
     if [[ -n "$wallpaper_file" && -f "$wallpaper_file" ]]; then
       local uri="file://$(readlink -f "$wallpaper_file")"

@@ -22,6 +22,10 @@
   "base_keymap": "JetBrains",
   "ui_font_size": 16,
   "buffer_font_size": 15,
+  "buffer_font_family": "FiraCode Nerd Font",
+  "terminal": {
+    "font_family": "FiraCode Nerd Font"
+  },
   "theme": {
     "mode": "system",
     "light": "One Light",

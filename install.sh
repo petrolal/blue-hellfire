@@ -20,7 +20,7 @@ if [[ "${1:-}" != "--yes" ]]; then
   cat <<EOF
 First, optional installers (scripts/*.sh) run — each asks separately:
   - Essentials: packages (dnf/COPR), Nerd Font, cursor, Fish as login shell
-  - Dev tools: pyenv + Python, SDKMAN, nvm + Node
+  - Dev tools: pyenv + Python, SDKMAN, nvm + Node, Terraform, Ansible, rootless Docker
   - GNOME extensions configured in gnome/extensions.dconf
 
 Then this will symlink the GNOME dotfiles into your home folder:
@@ -38,7 +38,7 @@ Then this will symlink the GNOME dotfiles into your home folder:
   - MangoHud & Qt6 Inferna themes  -> ~/.config/{MangoHud,qt6ct,environment.d}/
   - VS Code settings.json          -> ~/.config/Code/User/settings.json
   - Zed settings.json & theme      -> ~/.config/zed/{settings.json,themes/}
-  - GNOME Terminal profile         -> default profile's dconf (colors, font)
+  - Ptyxis Inferna palette         -> ~/.local/share/org.gnome.Ptyxis/palettes/, set on the default profile
 
 Anything replaced is backed up to ~/.config/blue-hellfire-backup/.
 EOF

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Install a dev toolchain into $HOME and wire it into Fish:
-# pyenv + latest Python, SDKMAN, nvm + latest Node & npm.
+# Install a dev toolchain and wire it into Fish: pyenv + latest Python, SDKMAN,
+# nvm + latest Node & npm (all in $HOME), plus Terraform, Ansible and rootless Docker (dnf).
 #
 #   ./scripts/20-dev-tools.sh          install, asking once before changing anything
 #   ./scripts/20-dev-tools.sh --yes    install without asking
@@ -11,20 +11,33 @@ pyenv_root="$HOME/.pyenv"
 sdkman_dir="$HOME/.sdkman"
 nvm_dir="$HOME/.nvm"
 fish_file="$HOME/.config/fish/conf.d/inferna-dev-tools.fish"
+docker_env="$HOME/.config/environment.d/61-blue-hellfire-docker.conf"
 
 # pyenv's suggested Fedora build environment, plus zip/unzip for SDKMAN.
 build_deps=(make gcc patch zlib-ng-compat-devel bzip2 bzip2-devel readline-devel sqlite sqlite-devel
   openssl-devel tk-devel libffi-devel xz-devel libuuid-devel gdbm-libs libnsl2 zip unzip)
+# Ansible from Fedora; Terraform and Docker CE from their vendors' repos below.
+# Rootless Docker needs the rootless extras, uidmap (shadow-utils) and a user-mode network stack.
+dev_packages=(ansible terraform docker-ce docker-ce-cli containerd.io docker-buildx-plugin
+  docker-compose-plugin docker-ce-rootless-extras shadow-utils fuse-overlayfs slirp4netns)
+declare -A vendor_repos=(
+  [hashicorp]=https://rpm.releases.hashicorp.com/fedora/hashicorp.repo
+  [docker-ce-stable]=https://download.docker.com/linux/fedora/docker-ce.repo
+)
 
 if [[ "${1:-}" != "--yes" ]]; then
   cat <<EOF
-Dev tools installer — everything goes under your home folder:
+Dev tools installer:
   - pyenv + latest stable Python 3  -> ~/.pyenv/ (set as pyenv global)
   - SDKMAN (the 'sdk' tool only)    -> ~/.sdkman/
   - nvm + latest Node & npm         -> ~/.nvm/ (set as nvm default)
+  - Terraform                       -> sudo dnf, HashiCorp repo
+  - Ansible                         -> sudo dnf, Fedora repo
+  - Docker, rootless                -> sudo dnf, Docker CE repo; the daemon runs as you
+                                       (no root daemon, no docker group)
   - Fish integration                -> ~/.config/fish/conf.d/inferna-dev-tools.fish
 
-If any Python build packages are missing, this runs 'sudo dnf install' once for them.
+Uses sudo only to add the two vendor repos and install missing packages.
 EOF
   read -r -p "Install dev tools? [y/N] " answer || answer=""
   [[ "$answer" == [yY]* ]] || { echo "Skipped dev tools."; exit 0; }
@@ -34,21 +47,29 @@ for cmd in curl git; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "dev-tools: '$cmd' is required but not installed." >&2; exit 1; }
 done
 
-echo "Checking build dependencies..."
-if command -v rpm >/dev/null 2>&1; then
-  missing=()
-  for pkg in "${build_deps[@]}"; do
-    rpm -q --whatprovides "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
+command -v dnf >/dev/null 2>&1 || { echo "dev-tools: dnf not found; this script is Fedora-only." >&2; exit 1; }
+
+echo "Checking system packages..."
+missing=()
+for pkg in "${build_deps[@]}" "${dev_packages[@]}"; do
+  rpm -q --whatprovides "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
+done
+if ((${#missing[@]})); then
+  repo_ids="$(dnf repolist --all 2>/dev/null | awk '{print $1}')"
+  for id in "${!vendor_repos[@]}"; do
+    grep -qx -- "$id" <<<"$repo_ids" && continue
+    echo "  Adding the $id repo..."
+    dnf config-manager --help >/dev/null 2>&1 || sudo dnf install -y 'dnf-command(config-manager)'
+    if dnf --version 2>/dev/null | grep -q dnf5; then
+      sudo dnf config-manager addrepo --from-repofile="${vendor_repos[$id]}"
+    else
+      sudo dnf config-manager --add-repo "${vendor_repos[$id]}"
+    fi
   done
-  if ((${#missing[@]})); then
-    echo "  Missing: ${missing[*]}"
-    echo "  Installing them with sudo dnf (the only step that needs root)..."
-    sudo dnf install -y "${missing[@]}"
-  else
-    echo "  All present."
-  fi
+  echo "  Installing: ${missing[*]}"
+  sudo dnf install -y "${missing[@]}"
 else
-  echo "  rpm not found; skipping the check. Python builds may fail without dev headers." >&2
+  echo "  All present."
 fi
 
 echo "Installing pyenv + latest Python..."
@@ -85,6 +106,23 @@ node_bin="$(NVM_DIR="$nvm_dir" bash -c '
 ' | tail -1)"
 [[ -x "$node_bin/node" ]] || { echo "dev-tools: couldn't locate the installed Node ($node_bin)." >&2; exit 1; }
 echo "  Node $("$node_bin/node" --version), npm $("$node_bin/npm" --version) is the nvm default"
+
+echo "Setting up rootless Docker..."
+if systemctl --user is-enabled docker.service >/dev/null 2>&1; then
+  echo "  rootless Docker already set up (systemctl --user status docker)"
+elif ! systemctl --user show-environment >/dev/null 2>&1; then
+  echo "  skipped: needs your systemd user session. From a terminal in your GNOME session, run:" >&2
+  echo "    dockerd-rootless-setuptool.sh install && docker context use rootless" >&2
+else
+  # The root daemon would hold /var/run/docker.sock and stop the rootless setup.
+  sudo systemctl disable --now docker.service docker.socket 2>/dev/null || true
+  dockerd-rootless-setuptool.sh install
+  docker context use rootless >/dev/null 2>&1 || true
+fi
+# For tools that ignore docker contexts (Testcontainers, IDEs started from GNOME); applies at next login.
+mkdir -p "$(dirname "$docker_env")"
+ln -sfn "$repo/environment.d/61-blue-hellfire-docker.conf" "$docker_env"
+echo "  $(docker --version 2>/dev/null || echo 'docker not found'), $(terraform version 2>/dev/null | head -1), $(ansible --version 2>/dev/null | head -1)"
 
 echo "Linking Fish integration..."
 mkdir -p "$(dirname "$fish_file")"

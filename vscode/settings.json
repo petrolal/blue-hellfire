@@ -4,7 +4,8 @@
     "editor.lineHeight": 24,
     "editor.fontLigatures": true,
     "explorer.decorations.badges": true,
-    "editor.fontFamily": "'Fira Code'",
+    "editor.fontFamily": "'FiraCode Nerd Font', 'Fira Code', monospace",
+    "terminal.integrated.fontFamily": "'FiraCode Nerd Font'",
     "git.autofetch": true,
     "python.envFile": "${workspaceFolder}/api/.env",
     "vs-kubernetes": {

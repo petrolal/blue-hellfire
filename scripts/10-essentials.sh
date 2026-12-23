@@ -1,31 +1,31 @@
 #!/usr/bin/env bash
 # Install what these dotfiles configure (Fedora): packages via dnf + COPR,
-# JetBrainsMono Nerd Font and the Bibata cursor into $HOME, and Fish as login shell.
+# FiraCode Nerd Font and the Bibata cursor into $HOME, and Fish as login shell.
 # Only missing pieces are installed; packages use sudo.
 #
 #   ./scripts/10-essentials.sh          install, asking once before changing anything
 #   ./scripts/10-essentials.sh --yes    install without asking
 set -euo pipefail
 
-packages=(fish fastfetch btop cava bat gnome-terminal mangohud qt6ct eza zoxide fzf
-  adw-gtk3-theme gnome-shell-extension-user-theme fira-code-fonts unzip)
+packages=(fish ptyxis fastfetch btop cava bat mangohud qt6ct eza zoxide fzf
+  adw-gtk3-theme gnome-shell-extension-user-theme unzip)
 # inferna-ring build deps
 packages+=(gcc mesa-libEGL-devel libglvnd-devel libglvnd-gles libglvnd-egl zlib-ng-compat-devel mesa-libgbm-devel)
 # Not in Fedora's main repos: package -> COPR
 declare -A copr=([starship]=atim/starship [yazi]=lihaohong/yazi)
 
-font_dir="$HOME/.local/share/fonts/JetBrainsMonoNerdFont"
-font_url="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz"
+font_dir="$HOME/.local/share/fonts/FiraCodeNerdFont"
+font_url="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/FiraCode.tar.xz"
 cursor_dir="$HOME/.local/share/icons/Bibata-Modern-Ice"
 cursor_url="https://github.com/ful1e5/Bibata_Cursor/releases/latest/download/Bibata-Modern-Ice.tar.xz"
 
 if [[ "${1:-}" != "--yes" ]]; then
   cat <<EOF
 Essentials installer — installs whatever is missing:
-  - sudo dnf: fish fastfetch btop cava bat gnome-terminal mangohud qt6ct eza zoxide fzf,
-    adw-gtk3 theme, GNOME user-theme extension, Fira Code, inferna-ring build deps
+  - sudo dnf: fish ptyxis fastfetch btop cava bat mangohud qt6ct eza zoxide fzf,
+    adw-gtk3 theme, GNOME user-theme extension, inferna-ring build deps
   - sudo dnf (COPR): starship (atim/starship), yazi (lihaohong/yazi)
-  - JetBrainsMono Nerd Font  -> ~/.local/share/fonts/  (no sudo)
+  - FiraCode Nerd Font       -> ~/.local/share/fonts/  (no sudo, your default font)
   - Bibata-Modern-Ice cursor -> ~/.local/share/icons/  (no sudo)
   - Fish as your login shell (chsh asks for your password)
 EOF
@@ -57,13 +57,16 @@ else
   echo "All essential packages already installed."
 fi
 
-if fc-list : family 2>/dev/null | grep -q "JetBrainsMono Nerd Font"; then
-  echo "JetBrainsMono Nerd Font already installed."
+if fc-list : family 2>/dev/null | grep -q "FiraCode Nerd Font"; then
+  echo "FiraCode Nerd Font already installed."
 else
-  echo "Installing JetBrainsMono Nerd Font..."
+  echo "Installing FiraCode Nerd Font..."
   mkdir -p "$font_dir"
   curl -fsSL "$font_url" | tar -xJ -C "$font_dir"
   fc-cache -f "$font_dir" >/dev/null
+  # Running apps keep their old font list: a terminal opened before this would fall back
+  # to a proportional font (spaced-out letters, icons as boxes) once the theme switches to it.
+  echo "  Close every terminal window (or log out and back in) so it picks up the new font."
 fi
 
 if [[ -f "$cursor_dir/index.theme" ]]; then

@@ -124,7 +124,7 @@ if status is-interactive
 
     # Quick system info on each new interactive shell (skip in nested panes/editors).
     # In a Kitty-graphics-protocol terminal (Ghostty) with inferna-ring built,
-    # spin the 3D ring beside compact fastfetch; otherwise (e.g. GNOME Terminal,
+    # spin the 3D ring beside compact fastfetch; otherwise (e.g. Ptyxis,
     # which can't render it) just show fastfetch.
     if __inferna_on inferna_startup_fetch
         and test "$SHLVL" -le 1
