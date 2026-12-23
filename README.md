@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>inferna-dotfiles</h1>
+<h1>fedora-hellfire</h1>
 
 <p><strong>Inferna GNOME Rice — "Fedora Blue Hellfire" Theme for Fedora Workstation.</strong><br>
 A cohesive obsidian/volcanic-stone, Fedora-blue, and cyan-glow terminal & desktop theme — GNOME Terminal, Fish, Starship, a TUI kit, Qt6, MangoHud, a matching GNOME Shell/GTK theme, and editor themes for VS Code, Neovim & Zed.</p>
@@ -64,8 +64,8 @@ On a fresh Fedora Workstation:
 1. Log in to your **GNOME session** and open a terminal there. The theme, GNOME Terminal profile and extensions are written to GNOME's settings, which needs the running session. From a TTY or SSH those steps are skipped.
 2. Clone and run:
    ```bash
-   git clone https://github.com/petrolal/inferna-dotfiles.git ~/inferna-dotfiles
-   cd ~/inferna-dotfiles
+   git clone https://github.com/petrolal/fedora-hellfire.git ~/fedora-hellfire
+   cd ~/fedora-hellfire
    ./install.sh          # asks once, then each installer asks for itself
    ./install.sh --yes    # or say yes to everything (sudo/chsh still ask for your password)
    ```
@@ -78,7 +78,7 @@ Re-running `./install.sh` is safe: it only installs what's missing and backs up 
 What it does:
 - Symlinks every config file into `~/.config/...` (and theme files into `~/.themes/`), so editing the live config edits the repo. The only things that aren't links: your personal `~/.config/fish/user-fish.fish` (yours, untracked), and GNOME/GNOME Terminal settings, which live in dconf and are loaded from `gnome-terminal/profile.dconf` / `gnome/extensions.dconf` instead.
 - Compiles [`inferna-ring`](ring/) into `ring/build/` and links it to `~/.local/bin/inferna-ring` (skipped harmlessly if `gcc`/EGL/GLESv2 dev headers are missing).
-- Backs up anything it replaces to `~/.config/inferna-dotfiles-backup/<time>/` first.
+- Backs up anything it replaces to `~/.config/fedora-hellfire-backup/<time>/` first.
 - Creates `fish/users/$USER.fish` (commit it) and `~/.config/fish/user-fish.fish` from the template if they don't already exist (never overwritten afterward).
 - Applies the `Inferna` GNOME theme once, at the end (only if a GNOME/D-Bus session is detected — safe to run from a plain terminal too, it just skips that step).
 - Loads the Inferna color profile onto GNOME Terminal's existing default profile, if `gnome-terminal` is installed.

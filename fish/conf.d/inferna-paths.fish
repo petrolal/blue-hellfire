@@ -2,7 +2,7 @@
 
 set -l repo (path dirname (path dirname (path dirname (path resolve (status filename)))))
 
-set -gx INFERNA_DOTFILES $repo
+set -gx FEDORA_HELLFIRE $repo
 set -gx INFERNA_THEMES_DIR $repo/gnome/themes
 
 for bin_dir in $HOME/.local/bin $repo/bin $repo/gnome/bin

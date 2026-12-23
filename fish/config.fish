@@ -1,4 +1,4 @@
-# Inferna Fish configuration: the defaults every install gets (managed by inferna-dotfiles).
+# Inferna Fish configuration: the defaults every install gets (managed by fedora-hellfire).
 #
 # Personal config is loaded FIRST, so anything set there wins and these defaults
 # only fill in what it left alone:
