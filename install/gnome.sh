@@ -1,0 +1,31 @@
+# Sourced by install.sh.
+
+echo "Installing GNOME themes, wallpapers, and inferna helpers..."
+chmod +x "$here/gnome/apply-theme.sh" "$here/gnome/extensions-dconf.sh"
+place "$here/gnome/apply-theme.sh" "$HOME/.local/bin/inferna-theme"
+place "$here/gnome/extensions-dconf.sh" "$HOME/.local/bin/inferna-extensions"
+
+if [[ -f "$here/gnome/extensions.dconf" && -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
+  "$here/gnome/extensions-dconf.sh" load || true
+fi
+
+if [[ -d "$here/assets/wallpapers" ]]; then
+  for wp in "$here/assets/wallpapers"/*; do
+    [[ -f "$wp" ]] || continue
+    place "$wp" "$HOME/.local/share/backgrounds/inferna/$(basename "$wp")"
+  done
+fi
+
+if [[ -d "$here/gnome/themes" ]]; then
+  for theme_dir in "$here/gnome/themes"/*/; do
+    [[ -d "$theme_dir" ]] || continue
+    theme_name="$(basename "$theme_dir")"
+    place "${theme_dir%/}" "$HOME/.themes/$theme_name"
+  done
+fi
+
+if [[ -d "$here/gnome/themes/Inferna" ]]; then
+  save "$config/gtk-4.0/gtk.css"
+  save "$config/gtk-3.0/gtk.css"
+  "$here/gnome/apply-theme.sh" Inferna
+fi

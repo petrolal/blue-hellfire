@@ -45,5 +45,8 @@ Thumbs.db
 scratch/
 tmp/
 
+# Build output (symlinked into ~/.local/bin by install.sh)
+ring/build/
+
 # Local tool/session state (not part of the dotfiles)
 .tarot/
