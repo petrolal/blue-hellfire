@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Install fedora-hellfire ("Fedora Blue Hellfire" GNOME rice on Fedora)
-# Anything replaced is copied to ~/.config/fedora-hellfire-backup/<time>-<id>/ first.
+# Install blue-hellfire ("Fedora Blue Hellfire" GNOME rice on Fedora)
+# Anything replaced is copied to ~/.config/blue-hellfire-backup/<time>-<id>/ first.
 #
 #   ./install.sh          install, asking once before changing anything
 #   ./install.sh --yes    install without asking
@@ -40,7 +40,7 @@ Then this will symlink the GNOME dotfiles into your home folder:
   - Zed settings.json & theme      -> ~/.config/zed/{settings.json,themes/}
   - GNOME Terminal profile         -> default profile's dconf (colors, font)
 
-Anything replaced is backed up to ~/.config/fedora-hellfire-backup/.
+Anything replaced is backed up to ~/.config/blue-hellfire-backup/.
 EOF
   read -r -p "Continue? [y/N] " answer || answer=""
   [[ "$answer" == [yY]* ]] || { echo "Nothing changed."; exit 0; }
@@ -53,8 +53,8 @@ for script in "$here/scripts"/*.sh; do
 done
 echo
 
-mkdir -p "$config/fedora-hellfire-backup"
-backup="$(mktemp -d "$config/fedora-hellfire-backup/$(date +%Y%m%d-%H%M%S)-XXXX")"
+mkdir -p "$config/blue-hellfire-backup"
+backup="$(mktemp -d "$config/blue-hellfire-backup/$(date +%Y%m%d-%H%M%S)-XXXX")"
 
 source "$here/install/lib.sh"
 for step in fastfetch gnome ring shell tui editors terminal; do

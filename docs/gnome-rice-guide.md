@@ -7,7 +7,7 @@ Este guia explica a estrutura de temas, CSS, papel de parede e extensões do GNO
 ## Estrutura de Arquivos do Rice
 
 ```text
-fedora-hellfire/
+blue-hellfire/
 ├── assets/
 │   └── wallpapers/
 │       └── fedora-hellfire.jpeg                  # Papel de parede default do tema Inferna
@@ -61,7 +61,7 @@ cursores, etc.) — `install.sh` só symlinka configuração sobre isso.
 ### 3. Criar novos temas e alternar entre eles
 1. Duplique o tema base:
    ```bash
-   cp -r ~/fedora-hellfire/gnome/themes/Inferna ~/fedora-hellfire/gnome/themes/MeuTema
+   cp -r ~/blue-hellfire/gnome/themes/Inferna ~/blue-hellfire/gnome/themes/MeuTema
    ```
 2. Edite `theme.env`, `gtk-4.0/gtk.css`, `gtk-3.0/gtk.css` e `gnome-shell/gnome-shell.css` dentro de `MeuTema/`.
    - Opcional: coloque um arquivo `wallpaper.png` / `.jpg` / `.jpeg` / `.webp` na pasta `MeuTema/` (ou defina `WALLPAPER="..."` em `theme.env`) para o tema trocar o papel de parede automaticamente.

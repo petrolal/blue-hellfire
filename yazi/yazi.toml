@@ -1,4 +1,4 @@
-# Inferna yazi configuration (managed by fedora-hellfire)
+# Inferna yazi configuration (managed by blue-hellfire)
 [mgr]
 ratio          = [1, 4, 3]
 sort_by        = "natural"
