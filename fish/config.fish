@@ -57,7 +57,7 @@ if status is-interactive
 
     # Modern Inferna CLI aliases (overridable in user-fish.fish)
     if command -q eza
-        set -gx EZA_COLORS "di=1;38;2;88;196;255:ln=38;2;235;116;52:ex=1;38;2;170;208;238:da=38;2;92;112;138:uu=38;2;235;116;52:gu=38;2;235;116;52:sn=38;2;81;162;218:sb=38;2;92;112;138:ga=38;2;88;196;255:gm=38;2;81;162;218:gd=38;2;60;110;180"
+        set -gx EZA_COLORS "di=1;38;2;88;196;255:ln=38;2;235;116;52:ex=1;38;2;170;208;238:da=38;2;92;112;138:uu=38;2;245;163;38:gu=38;2;177;147;200:sn=38;2;81;162;218:sb=38;2;92;112;138:ga=38;2;88;196;255:gm=38;2;81;162;218:gd=38;2;60;110;180"
         alias ls "eza --icons=auto --group-directories-first"
         alias ll "eza -la --icons=auto --group-directories-first --git"
         alias la "eza -a --icons=auto --group-directories-first"

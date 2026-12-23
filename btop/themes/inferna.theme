@@ -27,30 +27,31 @@ theme[cpu_start]="#58c4ff"
 theme[cpu_mid]="#51a2da"
 theme[cpu_end]="#db3279"
 
-# Memory meters
+# Memory meters (each kept visually distinct: free=neutral grey-blue,
+# cached=fedora blue, available=bright cyan/ice, used=warm heat ramp)
 theme[free_start]="#2b3b52"
 theme[free_mid]="#5c708a"
-theme[free_end]="#eb7434"
+theme[free_end]="#9baec8"
 
-theme[cached_start]="#eb7434"
-theme[cached_mid]="#f5a326"
-theme[cached_end]="#aad0ee"
+theme[cached_start]="#3c6eb4"
+theme[cached_mid]="#51a2da"
+theme[cached_end]="#58c4ff"
 
-theme[available_start]="#db3279"
-theme[available_mid]="#eb7434"
-theme[available_end]="#f5a326"
+theme[available_start]="#51a2da"
+theme[available_mid]="#58c4ff"
+theme[available_end]="#aad0ee"
 
 theme[used_start]="#db3279"
-theme[used_mid]="#db3279"
-theme[used_end]="#eb7434"
+theme[used_mid]="#eb7434"
+theme[used_end]="#f5a326"
 
-# Network graphs
+# Network graphs (download=cool/receiving, upload=warm/sending)
 theme[download_start]="#db3279"
 theme[download_mid]="#51a2da"
 theme[download_end]="#58c4ff"
 
 theme[upload_start]="#db3279"
-theme[upload_mid]="#db3279"
+theme[upload_mid]="#b193c8"
 theme[upload_end]="#eb7434"
 
 # Process gradient

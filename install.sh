@@ -120,7 +120,10 @@ if command -v dconf >/dev/null 2>&1 && [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]];
   # Load the Inferna palette into GNOME Terminal's existing default profile
   # (doesn't install gnome-terminal or create a new profile; no-op if it's not installed).
   if command -v gnome-terminal >/dev/null 2>&1; then
-    term_profile_uuid="$(dconf read /org/gnome/terminal/legacy/profiles:/default 2>/dev/null | tr -d "'")"
+    # gsettings (not dconf read) so this also works before gnome-terminal has
+    # ever been launched, when dconf has nothing stored yet and only the
+    # schema's compiled-in default UUID exists.
+    term_profile_uuid="$(gsettings get org.gnome.Terminal.ProfilesList default 2>/dev/null | tr -d "'")" || true
     if [[ -n "$term_profile_uuid" ]]; then
       dconf load "/org/gnome/terminal/legacy/profiles:/:$term_profile_uuid/" < "$here/gnome-terminal/profile.dconf" 2>/dev/null || true
     fi
