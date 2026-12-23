@@ -1,7 +1,7 @@
 # Inferna — Starship Prompt
-# Palette derived from nixos/assets/wallpapers/inferna.jpeg:
-#   Molten flame : #d9381e | Ember : #ff622e | Crimson : #c8231a
-#   Rune gold    : #f2a949 | Parchment : #f2e5d5 | Ash : #a69085
+# "Fedora Blue Hellfire" palette (see assets/wallpapers/fedora-hellfire.jpeg):
+#   Fedora blue : #3c6eb4 | Bright accent : #51a2da | Crimson : #db3279
+#   Cyan glow   : #58c4ff | Text : #e6edf3 | Muted : #9baec8
 
 "$schema" = "https://starship.rs/config-schema.json"
 
@@ -26,36 +26,36 @@ $line_break\
 $character"""
 
 [character]
-success_symbol = "[❯](bold #ff622e)"
-error_symbol = "[❯](bold #c8231a)"
-vimcmd_symbol = "[❮](bold #f2a949)"
+success_symbol = "[❯](bold #51a2da)"
+error_symbol = "[❯](bold #db3279)"
+vimcmd_symbol = "[❮](bold #58c4ff)"
 
 [username]
 show_always = false
-style_user = "bold #f2e5d5"
-style_root = "bold #c8231a"
+style_user = "bold #e6edf3"
+style_root = "bold #db3279"
 format = "[$user]($style) "
 
 [hostname]
 ssh_only = true
-style = "bold #f2a949"
+style = "bold #58c4ff"
 format = "[@$hostname]($style) "
 
 [directory]
-style = "bold #f2a949"
+style = "bold #58c4ff"
 truncation_length = 3
 truncation_symbol = "…/"
 read_only = " 󰌾"
-read_only_style = "#c8231a"
+read_only_style = "#db3279"
 format = "[$path]($style)[$read_only]($read_only_style) "
 
 [git_branch]
 symbol = " "
-style = "bold #ff622e"
+style = "bold #51a2da"
 format = "[$symbol$branch]($style) "
 
 [git_status]
-style = "#f2a949"
+style = "#58c4ff"
 conflicted = "!"
 ahead = "⇡${count}"
 behind = "⇣${count}"
@@ -70,43 +70,43 @@ format = "([$all_status$ahead_behind]($style) )"
 
 [nix_shell]
 symbol = " "
-style = "bold #f2a949"
+style = "bold #58c4ff"
 impure_msg = "dev"
 pure_msg = "pure"
 format = "[$symbol$state]($style) "
 
 [cmd_duration]
 min_time = 2000
-style = "#a69085"
+style = "#9baec8"
 format = "[󰔟 $duration]($style) "
 
 [nodejs]
 symbol = " "
-style = "#a69085"
+style = "#9baec8"
 format = "[$symbol($version )]($style)"
 
 [python]
 symbol = " "
-style = "#a69085"
+style = "#9baec8"
 format = "[$symbol($version )]($style)"
 
 [golang]
 symbol = " "
-style = "#a69085"
+style = "#9baec8"
 format = "[$symbol($version )]($style)"
 
 [java]
 symbol = " "
-style = "#a69085"
+style = "#9baec8"
 format = "[$symbol($version )]($style)"
 
 [rust]
 symbol = " "
-style = "#a69085"
+style = "#9baec8"
 format = "[$symbol($version )]($style)"
 
 [docker_context]
 symbol = " "
-style = "#a69085"
+style = "#9baec8"
 only_with_files = true
 format = "[$symbol$context ]($style)"

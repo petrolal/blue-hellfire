@@ -1,59 +1,59 @@
-# Inferna theme for btop — forged iron, crimson, ember orange & molten gold
-theme[main_bg]="#110c0a"
-theme[main_fg]="#f2e5d5"
-theme[title]="#f2a949"
-theme[hi_fg]="#ff622e"
-theme[selected_bg]="#332019"
-theme[selected_fg]="#f7d67a"
-theme[inactive_fg]="#6b564c"
-theme[graph_text]="#c9b4a4"
-theme[meter_bg]="#2b1d17"
-theme[proc_misc]="#e88b3a"
+# Inferna theme for btop — "Fedora Blue Hellfire": obsidian, fedora blue & cyan glow
+theme[main_bg]="#0d1117"
+theme[main_fg]="#e6edf3"
+theme[title]="#58c4ff"
+theme[hi_fg]="#51a2da"
+theme[selected_bg]="#1a2330"
+theme[selected_fg]="#aad0ee"
+theme[inactive_fg]="#5c708a"
+theme[graph_text]="#9baec8"
+theme[meter_bg]="#1a2330"
+theme[proc_misc]="#eb7434"
 
-# Box outlines (forged copper / dark crimson)
-theme[cpu_box]="#b83218"
-theme[mem_box]="#c94b20"
-theme[net_box]="#d96b27"
-theme[proc_box]="#9e2414"
-theme[div_line]="#4d3228"
+# Box outlines (hellfire crimson / warm orange)
+theme[cpu_box]="#db3279"
+theme[mem_box]="#db3279"
+theme[net_box]="#eb7434"
+theme[proc_box]="#db3279"
+theme[div_line]="#2b3b52"
 
-# Temperature graph (warm copper -> ember -> bright crimson)
-theme[temp_start]="#f2a949"
-theme[temp_mid]="#ff622e"
-theme[temp_end]="#d92414"
+# Temperature graph (cool cyan baseline -> hot crimson)
+theme[temp_start]="#58c4ff"
+theme[temp_mid]="#51a2da"
+theme[temp_end]="#db3279"
 
-# CPU graph (molten gold -> ember orange -> deep flame red)
-theme[cpu_start]="#f2a949"
-theme[cpu_mid]="#ff622e"
-theme[cpu_end]="#c8231a"
+# CPU graph (cyan glow -> fedora blue -> hellfire red)
+theme[cpu_start]="#58c4ff"
+theme[cpu_mid]="#51a2da"
+theme[cpu_end]="#db3279"
 
 # Memory meters
-theme[free_start]="#6e4b3c"
-theme[free_mid]="#8c6352"
-theme[free_end]="#a87b68"
+theme[free_start]="#2b3b52"
+theme[free_mid]="#5c708a"
+theme[free_end]="#eb7434"
 
-theme[cached_start]="#c47d3b"
-theme[cached_mid]="#e09a45"
-theme[cached_end]="#f2b85c"
+theme[cached_start]="#eb7434"
+theme[cached_mid]="#f5a326"
+theme[cached_end]="#aad0ee"
 
-theme[available_start]="#a85528"
-theme[available_mid]="#d47232"
-theme[available_end]="#f29b49"
+theme[available_start]="#db3279"
+theme[available_mid]="#eb7434"
+theme[available_end]="#f5a326"
 
-theme[used_start]="#b82412"
-theme[used_mid]="#e8441c"
-theme[used_end]="#ff6b35"
+theme[used_start]="#db3279"
+theme[used_mid]="#db3279"
+theme[used_end]="#eb7434"
 
 # Network graphs
-theme[download_start]="#c94b20"
-theme[download_mid]="#ff622e"
-theme[download_end]="#f2a949"
+theme[download_start]="#db3279"
+theme[download_mid]="#51a2da"
+theme[download_end]="#58c4ff"
 
-theme[upload_start]="#8a1a10"
-theme[upload_mid]="#c82b18"
-theme[upload_end]="#f05a28"
+theme[upload_start]="#db3279"
+theme[upload_mid]="#db3279"
+theme[upload_end]="#eb7434"
 
 # Process gradient
-theme[process_start]="#f2a949"
-theme[process_mid]="#ff622e"
-theme[process_end]="#c8231a"
+theme[process_start]="#58c4ff"
+theme[process_mid]="#51a2da"
+theme[process_end]="#db3279"

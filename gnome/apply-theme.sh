@@ -4,7 +4,7 @@
 # Usage:
 #   inferna-theme <ThemeName>   Apply a theme (symlinks GTK CSS + reloads Shell CSS)
 #   inferna-theme --list        List available themes in gnome/themes/
-#   inferna-theme --reset       Revert to stock GNOME Adwaita + NixOS defaults
+#   inferna-theme --reset       Revert to stock GNOME Adwaita defaults
 set -euo pipefail
 
 script_path="$(readlink -f "${BASH_SOURCE[0]}")"
@@ -53,7 +53,7 @@ reset_theme() {
       dconf reset /org/gnome/shell/extensions/user-theme/name 2>/dev/null || true
     fi
   fi
-  echo "Reset complete: removed custom GTK CSS symlinks and reverted GNOME settings to NixOS defaults."
+  echo "Reset complete: removed custom GTK CSS symlinks and reverted GNOME settings to stock defaults."
 }
 
 apply_theme() {
@@ -124,9 +124,9 @@ apply_theme() {
       gsettings set org.gnome.desktop.background picture-uri "$uri" 2>/dev/null || true
       gsettings set org.gnome.desktop.background picture-uri-dark "$uri" 2>/dev/null || true
       gsettings set org.gnome.desktop.screensaver picture-uri "$uri" 2>/dev/null || true
-    elif [[ -f "$repo_root/nixos/assets/wallpapers/inferna.jpeg" ]]; then
-      local default_wp="$HOME/.local/share/backgrounds/inferna/inferna.jpeg"
-      [[ -e "$default_wp" ]] || default_wp="$repo_root/nixos/assets/wallpapers/inferna.jpeg"
+    elif [[ -f "$repo_root/assets/wallpapers/fedora-hellfire.jpeg" ]]; then
+      local default_wp="$HOME/.local/share/backgrounds/inferna/fedora-hellfire.jpeg"
+      [[ -e "$default_wp" ]] || default_wp="$repo_root/assets/wallpapers/fedora-hellfire.jpeg"
       local uri="file://$(readlink -f "$default_wp")"
       gsettings set org.gnome.desktop.background picture-uri "$uri" 2>/dev/null || true
       gsettings set org.gnome.desktop.background picture-uri-dark "$uri" 2>/dev/null || true

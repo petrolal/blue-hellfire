@@ -1,5 +1,0 @@
-# VM disk images, downloaded ISOs, and run logs -- never commit these.
-*.qcow2
-*.iso
-.vm/
-*.post.log

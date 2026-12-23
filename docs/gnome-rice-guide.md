@@ -1,4 +1,4 @@
-# Como Funciona o Rice no GNOME + NixOS
+# Como Funciona o Rice no GNOME
 
 Este guia explica a estrutura de temas, CSS, papel de parede e extensões do GNOME configurada neste repositório.
 
@@ -8,12 +8,13 @@ Este guia explica a estrutura de temas, CSS, papel de parede e extensões do GNO
 
 ```text
 inferna-dotfiles/
-├── nixos/
-│   ├── assets/wallpapers/
-│   │   └── inferna.jpeg                  # Papel de parede default embutido no NixOS
-│   └── modules/gnome.nix                 # Extensões, adw-gtk3 e defaults (GSettings)
+├── assets/
+│   └── wallpapers/
+│       └── fedora-hellfire.jpeg                  # Papel de parede default do tema Inferna
 ├── gnome/
 │   ├── apply-theme.sh                    # Helper `inferna-theme` (aplicar / recarregar / resetar)
+│   ├── extensions-dconf.sh               # Helper `inferna-extensions` (salvar / restaurar dconf)
+│   ├── extensions.dconf                  # Snapshot das configurações das extensões já instaladas
 │   └── themes/
 │       └── Inferna/                      # Tema base editável
 │           ├── theme.env                 # color-scheme, accent-color, gtk-theme e wallpaper opcional
@@ -24,18 +25,20 @@ inferna-dotfiles/
 └── install.sh                            # Instala symlinks em ~/.themes, ~/.config/gtk-* e ~/.local/bin/inferna-theme
 ```
 
+Este repositório é puramente dotfiles: ele não instala GNOME, extensões, fontes
+nem drivers. Assume que você já tem uma instalação GNOME funcionando com o
+que quiser ter instalado (extensões via **Extension Manager**, `adw-gtk3`,
+cursores, etc.) — `install.sh` só symlinka configuração sobre isso.
+
 ---
 
-## O que já vem ativo no bootstrap
+## O que `install.sh` faz
 
-- **NixOS ([`nixos/modules/gnome.nix`](../nixos/modules/gnome.nix)):**
-  - Suíte padrão completa do GNOME + `file-roller`, `gnome-tweaks`, `gnome-extension-manager`, `dconf-editor` e `adw-gtk3`.
-  - Extensões habilitadas (compatíveis com GNOME 51): `AppIndicator`, `Clipboard Indicator`, `User Themes`, `Space Bar`, `Revived Media Controls`, `Caffeine`, `Vitals`, `Rounded Window Corners Reborn`, `Blur my Shell`, `GameMode Shell Extension` e `Transparent Move`.
-  - Defaults não-bloqueantes (`extraGSettingsOverrides`): modo escuro (`prefer-dark`), accent `orange` (chama), `adw-gtk3-dark`, papel de parede padrão [`nixos/assets/wallpapers/inferna.jpeg`](../nixos/assets/wallpapers/inferna.jpeg), fonte `JetBrainsMono Nerd Font 10`, botões `minimizar, maximizar, fechar`, relógio com dia da semana, bateria em %, janelas centralizadas e gestos de touchpad.
-- **Dotfiles ([`install.sh`](../install.sh)):**
-  - Symlinka todos os temas de `gnome/themes/*` em `~/.themes/`.
-  - Symlinka o wallpaper padrão em `~/.local/share/backgrounds/inferna/`.
-  - Instala o comando `inferna-theme` em `~/.local/bin/inferna-theme` e aplica o tema `Inferna`.
+- Symlinka todos os temas de `gnome/themes/*` em `~/.themes/`.
+- Symlinka o wallpaper default do tema Inferna em `~/.local/share/backgrounds/inferna/`.
+- Instala `inferna-theme` e `inferna-extensions` em `~/.local/bin/`.
+- Aplica o tema `Inferna` (CSS + `gsettings`) uma vez, no final da instalação.
+- Restaura `gnome/extensions.dconf` nas extensões que você já tiver instalado (se houver uma sessão D-Bus ativa).
 
 ---
 
@@ -72,26 +75,22 @@ inferna-dotfiles/
    inferna-theme --reset
    ```
 
-### 4. Trocar o papel de parede default do sistema (bootstrap) e estilizar o login (GDM)
-- **Wallpaper default (desktop + GDM):** substitua [`nixos/assets/wallpapers/inferna.jpeg`](../nixos/assets/wallpapers/inferna.jpeg) (ou adicione outro arquivo em `nixos/assets/wallpapers/` e atualize `defaultWallpaper` em [`nixos/modules/gnome.nix`](../nixos/modules/gnome.nix)).
-- **CSS da tela de login e bloqueio (GDM):** edite [`nixos/assets/gdm/gdm.css`](../nixos/assets/gdm/gdm.css) (injetado declarativamente no `gnome-shell-theme.gresource` junto com o perfil dconf do GDM).
-- **Desligar o tema do GDM rapidamente:** defina `dotfiles.gdmTheme.enable = false;` em [`nixos/modules/gnome.nix`](../nixos/modules/gnome.nix).
-- Depois de alterar qualquer item acima, aplique com `sudo nixos-rebuild switch --flake ~/inferna-dotfiles/nixos#default`.
+### 4. Trocar o papel de parede default
+Substitua [`assets/wallpapers/fedora-hellfire.jpeg`](../assets/wallpapers/fedora-hellfire.jpeg) (é o fallback que `inferna-theme` usa quando o tema ativo não define o seu próprio `wallpaper.*`), ou prefira o caminho do passo 3: dê ao seu próprio tema um `wallpaper.*`/`WALLPAPER=` em `theme.env`.
 
 ---
 
-## Descobrir chaves GSettings e adicionar extensões
+## Descobrir chaves GSettings e gerenciar extensões
 
 - **Descobrir qualquer chave modificada na interface:**
   ```bash
   dconf watch /
   ```
-- **Testar ajustes rápidos sem rebuild:**
+- **Testar ajustes rápidos:**
   ```bash
   gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
   gsettings set org.gnome.desktop.interface accent-color 'red'
   gsettings reset org.gnome.desktop.interface accent-color
   ```
-- **Adicionar novas extensões declarativamente:** teste pelo **Extension Manager** (`gnome-extension-manager`) e depois declare `pkgs.gnomeExtensions.<nome>` + o UUID em `enabled-extensions` dentro de [`nixos/modules/gnome.nix`](../nixos/modules/gnome.nix).
-- **Salvar e restaurar os ajustes das extensões:** depois de configurar as extensões no Extension Manager, rode `inferna-extensions save` para salvar em `gnome/extensions.dconf` (restaurado automaticamente pelo `./install.sh` ou com `inferna-extensions load`).
-- **Aplicar mudanças no NixOS com diff bonito (`nh`):** rode `nh os switch` (já aponta automaticamente para `~/inferna-dotfiles/nixos`).
+- **Instalar extensões:** pelo **Extension Manager** (`gnome-extension-manager`) ou extensions.gnome.org — este repositório não instala nenhuma.
+- **Salvar e restaurar os ajustes das extensões:** depois de configurar as extensões já instaladas, rode `inferna-extensions save` para salvar em `gnome/extensions.dconf` (restaurado automaticamente pelo `./install.sh` ou com `inferna-extensions load`).

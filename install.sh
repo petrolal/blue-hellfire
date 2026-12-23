@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install Inferna dotfiles (pure GNOME on NixOS)
+# Install Inferna dotfiles (pure GNOME on Fedora)
 # Anything replaced is copied to ~/.config/inferna-dotfiles-backup/<time>-<id>/ first.
 #
 #   ./install.sh          install, asking once before changing anything
@@ -17,12 +17,12 @@ fi
 if [[ "${1:-}" != "--yes" ]]; then
   cat <<EOF
 This will symlink the GNOME dotfiles into your home folder:
-  - fastfetch dashboard & branding -> ~/.config/fastfetch/
+  - fastfetch config & branding    -> ~/.config/fastfetch/
   - Fish base config               -> ~/.config/fish/config.fish
   - Fish dynamic rice paths        -> ~/.config/fish/conf.d/inferna-paths.fish
   - Fish user config (if missing)  -> ~/.config/fish/user-fish.fish
   - Starship prompt config         -> ~/.config/starship.toml
-  - Ghostty terminal config        -> ~/.config/ghostty/config
+  - GNOME Terminal profile         -> default profile's dconf (colors, font)
   - Inferna TUI suite              -> ~/.config/{btop,yazi,cava,bat}/
   - MangoHud & Qt6 Inferna themes  -> ~/.config/{MangoHud,qt6ct}/
   - GNOME themes (Inferna, etc.)   -> ~/.themes/
@@ -54,10 +54,9 @@ place() {
   ln -sfn "$src" "$dest"
 }
 
-echo "Installing fastfetch dashboard..."
+echo "Installing fastfetch config & branding..."
 place "$here/fastfetch/config.jsonc" "$config/fastfetch/config.jsonc"
 place "$here/fastfetch/compact.jsonc" "$config/fastfetch/compact.jsonc"
-place "$here/fastfetch/dashboard.py" "$config/fastfetch/dashboard.py"
 place "$here/branding/about.txt" "$config/fastfetch/about.txt"
 
 echo "Installing GNOME themes, wallpapers, and inferna helpers..."
@@ -69,8 +68,8 @@ if [[ -f "$here/gnome/extensions.dconf" && -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]]
   "$here/gnome/extensions-dconf.sh" load || true
 fi
 
-if [[ -d "$here/nixos/assets/wallpapers" ]]; then
-  for wp in "$here/nixos/assets/wallpapers"/*; do
+if [[ -d "$here/assets/wallpapers" ]]; then
+  for wp in "$here/assets/wallpapers"/*; do
     [[ -f "$wp" ]] || continue
     place "$wp" "$HOME/.local/share/backgrounds/inferna/$(basename "$wp")"
   done
@@ -90,10 +89,9 @@ if [[ -d "$here/gnome/themes/Inferna" ]]; then
   "$here/gnome/apply-theme.sh" Inferna
 fi
 
-echo "Installing Fish config, Starship prompt, Ghostty config, Inferna TUI suite, and dynamic rice paths..."
+echo "Installing Fish config, Starship prompt, Inferna TUI suite, and dynamic rice paths..."
 place "$here/fish/config.fish" "$config/fish/config.fish"
 place "$here/starship/starship.toml" "$config/starship.toml"
-place "$here/ghostty/config" "$config/ghostty/config"
 place "$here/btop/btop.conf" "$config/btop/btop.conf"
 place "$here/btop/themes/inferna.theme" "$config/btop/themes/inferna.theme"
 place "$here/yazi/yazi.toml" "$config/yazi/yazi.toml"
@@ -107,16 +105,25 @@ save "$config/qt6ct/qt6ct.conf"
 sed "s|@HOME@|$HOME|g" "$here/qt6ct/qt6ct.conf" > "$config/qt6ct/qt6ct.conf"
 
 if command -v dconf >/dev/null 2>&1 && [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
-  # Bind Ctrl+Alt+T to open a new Ghostty window (preserving any other custom shortcuts)
+  # Bind Ctrl+Alt+T to open a new GNOME Terminal window (preserving any other custom shortcuts)
   term_kb="/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/inferna-terminal/"
-  dconf write "${term_kb}name" "'Terminal (Ghostty)'" 2>/dev/null || true
-  dconf write "${term_kb}command" "'ghostty'" 2>/dev/null || true
+  dconf write "${term_kb}name" "'Terminal'" 2>/dev/null || true
+  dconf write "${term_kb}command" "'gnome-terminal'" 2>/dev/null || true
   dconf write "${term_kb}binding" "'<Control><Alt>t'" 2>/dev/null || true
   existing_kbs="$(dconf read /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings 2>/dev/null || true)"
   if [[ -z "$existing_kbs" || "$existing_kbs" == "@as []" ]]; then
     dconf write /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings "['$term_kb']" 2>/dev/null || true
   elif [[ "$existing_kbs" != *"$term_kb"* ]]; then
     dconf write /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings "${existing_kbs%]}, '$term_kb']" 2>/dev/null || true
+  fi
+
+  # Load the Inferna palette into GNOME Terminal's existing default profile
+  # (doesn't install gnome-terminal or create a new profile; no-op if it's not installed).
+  if command -v gnome-terminal >/dev/null 2>&1; then
+    term_profile_uuid="$(dconf read /org/gnome/terminal/legacy/profiles:/default 2>/dev/null | tr -d "'")"
+    if [[ -n "$term_profile_uuid" ]]; then
+      dconf load "/org/gnome/terminal/legacy/profiles:/:$term_profile_uuid/" < "$here/gnome-terminal/profile.dconf" 2>/dev/null || true
+    fi
   fi
 fi
 
@@ -147,13 +154,6 @@ if [[ ! -e "$user_fish" ]]; then
   echo "Created personal Fish config at $user_fish"
 else
   echo "Keeping existing personal Fish config at $user_fish"
-fi
-
-# Mark first-login setup complete when applied inside an active GNOME D-Bus session.
-if [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
-  state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/inferna"
-  mkdir -p "$state_dir"
-  date -Is > "$state_dir/initialized"
 fi
 
 cat <<EOF

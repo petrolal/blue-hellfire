@@ -1,0 +1,22 @@
+# Inferna "Fedora Blue Hellfire" profile for GNOME Terminal (gnome-terminal).
+# Applied via `dconf load` onto the existing default profile's dconf path by
+# ./install.sh — doesn't install gnome-terminal or create a new profile.
+[/]
+visible-name='Inferna'
+use-theme-colors=false
+foreground-color='rgb(230,237,243)'
+background-color='rgb(13,17,23)'
+bold-color-same-as-fg=true
+cursor-colors-set=true
+cursor-background-color='rgb(81,162,218)'
+cursor-foreground-color='rgb(13,17,23)'
+highlight-colors-set=true
+highlight-background-color='rgb(34,47,66)'
+highlight-foreground-color='rgb(255,255,255)'
+palette=['rgb(26,35,48)', 'rgb(219,50,121)', 'rgb(56,188,59)', 'rgb(245,163,38)', 'rgb(60,110,180)', 'rgb(177,147,200)', 'rgb(88,196,255)', 'rgb(230,237,243)', 'rgb(92,112,138)', 'rgb(235,116,52)', 'rgb(88,214,91)', 'rgb(255,193,77)', 'rgb(81,162,218)', 'rgb(199,172,218)', 'rgb(170,208,238)', 'rgb(255,255,255)']
+use-system-font=false
+font='JetBrainsMono Nerd Font 11'
+use-transparent-background=true
+background-transparency-percent=6
+scrollback-unlimited=true
+audible-bell=false

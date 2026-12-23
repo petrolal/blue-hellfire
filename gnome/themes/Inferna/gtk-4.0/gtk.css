@@ -4,83 +4,83 @@
  * Symlinked to ~/.config/gtk-4.0/gtk.css by ./install.sh or `inferna-theme`.
  * Close and reopen GTK4 apps (Nautilus, GNOME Console, Settings) to see changes.
  *
- * Palette derived from the Inferna NixOS sigil wallpaper:
- *   Charred stone surfaces : #0d0908 / #100c0a / #15100e / #1d1512 / #241a16
- *   Molten flame accent    : #d9381e  (bright ember: #ff622e)
- *   Candlelight rune gold  : #f2a949
- *   Warm parchment text    : #f2e5d5  (ivory: #fff6eb, ash: #a69085)
+ * "Fedora Blue Hellfire" palette:
+ *   Obsidian / volcanic stone : #0d1117 / #121820 / #1a2330 / #222f42
+ *   Fedora blue accent        : #3c6eb4  (bright: #51a2da)
+ *   Cyan glow                 : #58c4ff
+ *   Text                      : #e6edf3  (muted: #9baec8)
  */
 
 /* Modern Libadwaita CSS custom properties (GNOME 47+ / Libadwaita 1.6+) */
 :root {
-  --accent-bg-color: #d9381e;
-  --accent-fg-color: #fff6eb;
-  --accent-color: #ff622e;
+  --accent-bg-color: #3c6eb4;
+  --accent-fg-color: #e6edf3;
+  --accent-color: #51a2da;
 
-  --destructive-bg-color: #c8231a;
-  --destructive-fg-color: #fff6eb;
-  --destructive-color: #ff5442;
+  --destructive-bg-color: #db3279;
+  --destructive-fg-color: #e6edf3;
+  --destructive-color: #db3279;
 
-  --success-bg-color: #4f8546;
-  --success-color: #6ea862;
-  --warning-bg-color: #b8731e;
-  --warning-color: #f2a949;
-  --error-bg-color: #c8231a;
-  --error-color: #ff473a;
+  --success-bg-color: #38bc3b;
+  --success-color: #38bc3b;
+  --warning-bg-color: #f5a326;
+  --warning-color: #58c4ff;
+  --error-bg-color: #db3279;
+  --error-color: #db3279;
 
-  --window-bg-color: #15100e;
-  --window-fg-color: #f2e5d5;
+  --window-bg-color: #0d1117;
+  --window-fg-color: #e6edf3;
 
-  --view-bg-color: #100c0a;
-  --view-fg-color: #f2e5d5;
+  --view-bg-color: #0d1117;
+  --view-fg-color: #e6edf3;
 
-  --headerbar-bg-color: #1d1512;
-  --headerbar-fg-color: #fff6eb;
-  --headerbar-border-color: rgba(217, 56, 30, 0.28);
-  --headerbar-backdrop-color: #15100e;
+  --headerbar-bg-color: #121820;
+  --headerbar-fg-color: #e6edf3;
+  --headerbar-border-color: rgba(60, 110, 180, 0.28);
+  --headerbar-backdrop-color: #0d1117;
 
-  --sidebar-bg-color: #181210;
-  --sidebar-fg-color: #f2e5d5;
-  --sidebar-backdrop-color: #120d0b;
-  --sidebar-border-color: rgba(242, 169, 73, 0.14);
+  --sidebar-bg-color: #0d1117;
+  --sidebar-fg-color: #e6edf3;
+  --sidebar-backdrop-color: #0d1117;
+  --sidebar-border-color: rgba(88, 196, 255, 0.14);
 
-  --secondary-sidebar-bg-color: #140f0d;
-  --secondary-sidebar-fg-color: #f2e5d5;
+  --secondary-sidebar-bg-color: #0d1117;
+  --secondary-sidebar-fg-color: #e6edf3;
 
-  --card-bg-color: #241a16;
-  --card-fg-color: #f2e5d5;
+  --card-bg-color: #121820;
+  --card-fg-color: #e6edf3;
 
-  --dialog-bg-color: #1d1512;
-  --dialog-fg-color: #f2e5d5;
+  --dialog-bg-color: #121820;
+  --dialog-fg-color: #e6edf3;
 
-  --popover-bg-color: #241a16;
-  --popover-fg-color: #fff6eb;
+  --popover-bg-color: #121820;
+  --popover-fg-color: #e6edf3;
 
-  --thumbnail-bg-color: #241a16;
-  --thumbnail-fg-color: #f2e5d5;
+  --thumbnail-bg-color: #121820;
+  --thumbnail-fg-color: #e6edf3;
 }
 
 /* Legacy @define-color mirrors for older GTK4 apps */
-@define-color accent_bg_color #d9381e;
-@define-color accent_fg_color #fff6eb;
-@define-color accent_color #ff622e;
-@define-color destructive_bg_color #c8231a;
-@define-color destructive_fg_color #fff6eb;
-@define-color destructive_color #ff5442;
-@define-color warning_color #f2a949;
-@define-color success_color #6ea862;
-@define-color window_bg_color #15100e;
-@define-color window_fg_color #f2e5d5;
-@define-color view_bg_color #100c0a;
-@define-color view_fg_color #f2e5d5;
-@define-color headerbar_bg_color #1d1512;
-@define-color headerbar_fg_color #fff6eb;
-@define-color headerbar_backdrop_color #15100e;
-@define-color sidebar_bg_color #181210;
-@define-color sidebar_fg_color #f2e5d5;
-@define-color card_bg_color #241a16;
-@define-color card_fg_color #f2e5d5;
-@define-color dialog_bg_color #1d1512;
-@define-color dialog_fg_color #f2e5d5;
-@define-color popover_bg_color #241a16;
-@define-color popover_fg_color #fff6eb;
+@define-color accent_bg_color #3c6eb4;
+@define-color accent_fg_color #e6edf3;
+@define-color accent_color #51a2da;
+@define-color destructive_bg_color #db3279;
+@define-color destructive_fg_color #e6edf3;
+@define-color destructive_color #db3279;
+@define-color warning_color #58c4ff;
+@define-color success_color #38bc3b;
+@define-color window_bg_color #0d1117;
+@define-color window_fg_color #e6edf3;
+@define-color view_bg_color #0d1117;
+@define-color view_fg_color #e6edf3;
+@define-color headerbar_bg_color #121820;
+@define-color headerbar_fg_color #e6edf3;
+@define-color headerbar_backdrop_color #0d1117;
+@define-color sidebar_bg_color #0d1117;
+@define-color sidebar_fg_color #e6edf3;
+@define-color card_bg_color #121820;
+@define-color card_fg_color #e6edf3;
+@define-color dialog_bg_color #121820;
+@define-color dialog_fg_color #e6edf3;
+@define-color popover_bg_color #121820;
+@define-color popover_fg_color #e6edf3;

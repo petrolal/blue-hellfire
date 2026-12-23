@@ -1,4 +1,4 @@
-# Inferna cava configuration — hellfire vertical gradient over PipeWire
+# Inferna cava configuration — "Fedora Blue Hellfire" vertical gradient over PipeWire
 [general]
 framerate = 60
 bars = 0
@@ -20,12 +20,12 @@ mono_option = average
 [color]
 gradient = 1
 gradient_count = 6
-gradient_color_1 = '#6e1108'
-gradient_color_2 = '#b82412'
-gradient_color_3 = '#e8421a'
-gradient_color_4 = '#ff622e'
-gradient_color_5 = '#f2a949'
-gradient_color_6 = '#f7dc94'
+gradient_color_1 = '#121820'
+gradient_color_2 = '#294172'
+gradient_color_3 = '#3c6eb4'
+gradient_color_4 = '#51a2da'
+gradient_color_5 = '#58c4ff'
+gradient_color_6 = '#aad0ee'
 
 [smoothing]
 monstercat = 1

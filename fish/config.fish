@@ -9,40 +9,28 @@ if status is-interactive
     # Clean terminal startup (no default "Welcome to fish" banner)
     set -g fish_greeting
 
-    # Heads-up from the package-update-check timer (NixOS: inferna-update-packages-timer,
-    # cleared by inferna-rebuild; Fedora: inferna-check-updates, cleared by dnf upgrade)
-    if test -f "$HOME/.local/state/inferna/update-available"
-        set_color f2a949
-        if test -f /etc/os-release; and grep -q '^ID=fedora' /etc/os-release
-            echo "󰚰 Inferna: package updates available — run 'sudo dnf upgrade' to apply."
-        else
-            echo "󰚰 Inferna: new package pins committed — run 'inferna-rebuild' to apply."
-        end
-        set_color normal
-    end
-
     # Inferna syntax highlighting palette (overridable in user-fish.fish)
-    set -g fish_color_normal f2e5d5
-    set -g fish_color_command f2a949
-    set -g fish_color_keyword ff622e
-    set -g fish_color_quote e8b878
-    set -g fish_color_redirection ff622e
-    set -g fish_color_end a69085
-    set -g fish_color_error c8231a
-    set -g fish_color_param f2e5d5
+    set -g fish_color_normal e6edf3
+    set -g fish_color_command 58c4ff
+    set -g fish_color_keyword b193c8
+    set -g fish_color_quote aad0ee
+    set -g fish_color_redirection 51a2da
+    set -g fish_color_end 9baec8
+    set -g fish_color_error db3279
+    set -g fish_color_param e6edf3
     set -g fish_color_valid_path --underline
-    set -g fish_color_option f5c27a
-    set -g fish_color_comment 8a756b
-    set -g fish_color_selection --background=33231d
-    set -g fish_color_search_match --background=3a221c
-    set -g fish_color_operator d9381e
-    set -g fish_color_escape ff622e
-    set -g fish_color_autosuggestion 7c675d
-    set -g fish_pager_color_progress a69085
-    set -g fish_pager_color_prefix f2a949 --bold
-    set -g fish_pager_color_completion f2e5d5
-    set -g fish_pager_color_description a69085
-    set -g fish_pager_color_selected_background --background=2d1e19
+    set -g fish_color_option aad0ee
+    set -g fish_color_comment 5c708a
+    set -g fish_color_selection --background=1a2330
+    set -g fish_color_search_match --background=1a2330
+    set -g fish_color_operator 3c6eb4
+    set -g fish_color_escape 51a2da
+    set -g fish_color_autosuggestion 5c708a
+    set -g fish_pager_color_progress 9baec8
+    set -g fish_pager_color_prefix 58c4ff --bold
+    set -g fish_pager_color_completion e6edf3
+    set -g fish_pager_color_description 9baec8
+    set -g fish_pager_color_selected_background --background=1a2330
 
     # Starship prompt (configured via ~/.config/starship.toml)
     if command -q starship
@@ -54,23 +42,22 @@ if status is-interactive
         zoxide init fish | source
     end
 
-    # Per-project toolchain pinning on Fedora (NixOS uses dev-init/jvm-init's
-    # shell.nix + direnv instead; mise is a no-op here if not installed).
+    # Per-project toolchain pinning via mise, if installed (no-op otherwise)
     if command -q mise
         mise activate fish | source
     end
 
-    # Inferna FZF theme (ember orange, crimson border, molten gold highlights)
+    # Inferna FZF theme ("Fedora Blue Hellfire": fedora blue, crimson border, cyan highlights)
     set -gx FZF_DEFAULT_OPTS "\
---color=bg+:#2b1b15,fg:#f2e5d5,fg+:#fff3e6,hl:#ff622e,hl+:#f2a949 \
---color=border:#a83219,prompt:#ff622e,pointer:#ff622e,marker:#f2a949 \
---color=spinner:#f2a949,header:#947a6c,info:#c99668,gutter:#18100d \
+--color=bg+:#1a2330,fg:#e6edf3,fg+:#e6edf3,hl:#51a2da,hl+:#58c4ff \
+--color=border:#db3279,prompt:#51a2da,pointer:#51a2da,marker:#58c4ff \
+--color=spinner:#58c4ff,header:#5c708a,info:#f5a326,gutter:#0d1117 \
 --border=rounded --height=45% --layout=reverse \
 --prompt='󰈸 ' --pointer='❯' --marker='◆'"
 
     # Modern Inferna CLI aliases (overridable in user-fish.fish)
     if command -q eza
-        set -gx EZA_COLORS "di=1;38;2;242;169;73:ln=38;2;255;124;58:ex=1;38;2;247;214;122:da=38;2;148;122;108:uu=38;2;232;139;58:gu=38;2;186;112;76:sn=38;2;255;98;46:sb=38;2;148;122;108:ga=38;2;242;169;73:gm=38;2;255;98;46:gd=38;2;217;56;30"
+        set -gx EZA_COLORS "di=1;38;2;88;196;255:ln=38;2;235;116;52:ex=1;38;2;170;208;238:da=38;2;92;112;138:uu=38;2;235;116;52:gu=38;2;235;116;52:sn=38;2;81;162;218:sb=38;2;92;112;138:ga=38;2;88;196;255:gm=38;2;81;162;218:gd=38;2;60;110;180"
         alias ls "eza --icons=auto --group-directories-first"
         alias ll "eza -la --icons=auto --group-directories-first --git"
         alias la "eza -a --icons=auto --group-directories-first"
@@ -93,26 +80,17 @@ if status is-interactive
         end
     end
 
-    # Convenience aliases for full dashboard & live spinning high-res 3D GLSL ring
+    # Convenience alias for the full fastfetch dashboard
     alias dash "fastfetch"
-    alias ring3d "inferna-ring --kitty --size 420 --cols 36 --rows 18 --animate"
 
-    # Upload a seamless 360-deg looping 3D GLSL animation directly into Ghostty
-    # alongside compact fastfetch and exit immediately (zero blocking, keeps spinning!).
+    # Quick system info on each new interactive shell (skip in nested panes/editors)
     if test "$SHLVL" -le 1
-        and test "$TERM_PROGRAM" = "ghostty"
         and not set -q INSIDE_EMACS
         and not set -q NVIM
         and not set -q TMUX
-        and test "$COLUMNS" -ge 80
-        and test "$LINES" -ge 18
-        and command -q inferna-ring
-        if command -q fastfetch; and test -f "$HOME/.config/fastfetch/compact.jsonc"
-            env INFERNA_SHELL="fish $FISH_VERSION" inferna-ring --kitty-loop --size 256 --frames 240 --fps 33 --cols 32 --rows 16 \
-                --side-cmd "fastfetch --config $HOME/.config/fastfetch/compact.jsonc"
-        else
-            inferna-ring --kitty-loop --size 256 --frames 240 --fps 33 --cols 32 --rows 16
-        end
+        and command -q fastfetch
+        and test -f "$HOME/.config/fastfetch/compact.jsonc"
+        fastfetch --config "$HOME/.config/fastfetch/compact.jsonc"
     end
 end
 
