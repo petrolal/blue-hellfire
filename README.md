@@ -34,10 +34,8 @@ there.
 - **Gaming/Graphics Overlays ([`mangohud/`](mangohud/), [`qt6ct/`](qt6ct/)):**
   - MangoHud and Qt6 theme config to match the rest.
 - **Editor Themes ([`vscode/`](vscode/), [`nvim/`](nvim/), [`zed/`](zed/)):**
-  - Not symlinked by `install.sh` (merging them could clobber your own editor config) — copy them in yourself:
-    - **VS Code**: merge [`vscode/fedora-hellfire.settings.json`](vscode/fedora-hellfire.settings.json)'s two keys into `~/.config/Code/User/settings.json`.
-    - **Neovim**: copy/symlink [`nvim/colors/fedora-hellfire.lua`](nvim/colors/fedora-hellfire.lua) into your own `colors/` directory, then `:colorscheme fedora-hellfire`.
-    - **Zed**: copy [`zed/themes/fedora-hellfire.json`](zed/themes/fedora-hellfire.json) into `~/.config/zed/themes/`, then set `"theme": "Fedora Hellfire"` in Zed's `settings.json`.
+  - **VS Code** and **Zed**: `install.sh` symlinks [`vscode/settings.json`](vscode/settings.json) and [`zed/settings.json`](zed/settings.json) (and the Zed theme file) straight to `~/.config/Code/User/settings.json` and `~/.config/zed/`. Unlike every other file in this repo, these are your *whole* settings.json, not just the rice colors — this repo is the source of truth for all of your VS Code/Zed settings, personal ones included, not just the theme.
+  - **Neovim**: not symlinked (there's no single settings file to take over) — copy/symlink [`nvim/colors/fedora-hellfire.lua`](nvim/colors/fedora-hellfire.lua) into your own `colors/` directory yourself, then `:colorscheme fedora-hellfire`.
 
 ## Install
 
@@ -54,6 +52,7 @@ What it does:
 - Creates `~/.config/fish/user-fish.fish` from a template if it doesn't already exist (never overwritten afterward).
 - Applies the `Inferna` GNOME theme once, at the end (only if a GNOME/D-Bus session is detected — safe to run from a plain terminal too, it just skips that step).
 - Loads the Inferna color profile onto GNOME Terminal's existing default profile, if `gnome-terminal` is installed.
+- Symlinks `vscode/settings.json` and `zed/settings.json` in whole (see the Editor Themes note above — back up your current ones first if you haven't merged your own settings into this repo's copies yet).
 
 Nothing here needs root, installs a package, or touches a file outside `$HOME`.
 

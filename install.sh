@@ -29,6 +29,8 @@ This will symlink the GNOME dotfiles into your home folder:
   - GTK4 / GTK3 CSS overrides      -> ~/.config/gtk-{4,3}.0/gtk.css
   - Default wallpapers             -> ~/.local/share/backgrounds/inferna/
   - Theme & extension helpers      -> ~/.local/bin/inferna-{theme,extensions}
+  - VS Code settings.json          -> ~/.config/Code/User/settings.json
+  - Zed settings.json & theme      -> ~/.config/zed/{settings.json,themes/}
 
 Anything replaced is backed up to ~/.config/inferna-dotfiles-backup/.
 EOF
@@ -103,6 +105,11 @@ place "$here/qt6ct/colors/inferna.conf" "$config/qt6ct/colors/inferna.conf"
 mkdir -p "$config/qt6ct"
 save "$config/qt6ct/qt6ct.conf"
 sed "s|@HOME@|$HOME|g" "$here/qt6ct/qt6ct.conf" > "$config/qt6ct/qt6ct.conf"
+
+echo "Installing VS Code and Zed editor configs..."
+place "$here/vscode/settings.json" "$config/Code/User/settings.json"
+place "$here/zed/settings.json" "$config/zed/settings.json"
+place "$here/zed/themes/fedora-hellfire.json" "$config/zed/themes/fedora-hellfire.json"
 
 if command -v dconf >/dev/null 2>&1 && [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
   # Bind Ctrl+Alt+T to open a new GNOME Terminal window (preserving any other custom shortcuts)
