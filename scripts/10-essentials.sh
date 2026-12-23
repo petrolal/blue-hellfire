@@ -7,12 +7,10 @@
 #   ./scripts/10-essentials.sh --yes    install without asking
 set -euo pipefail
 
-packages=(fish ptyxis fastfetch btop cava bat mangohud qt6ct eza zoxide fzf
+packages=(fish fastfetch python3 btop cava bat mangohud qt6ct eza zoxide fzf
   adw-gtk3-theme gnome-shell-extension-user-theme unzip)
-# inferna-ring build deps
-packages+=(gcc mesa-libEGL-devel libglvnd-devel libglvnd-gles libglvnd-egl zlib-ng-compat-devel mesa-libgbm-devel)
 # Not in Fedora's main repos: package -> COPR
-declare -A copr=([starship]=atim/starship [yazi]=lihaohong/yazi)
+declare -A copr=([starship]=atim/starship [yazi]=lihaohong/yazi [ghostty]=scottames/ghostty)
 
 font_dir="$HOME/.local/share/fonts/FiraCodeNerdFont"
 font_url="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/FiraCode.tar.xz"
@@ -22,9 +20,9 @@ cursor_url="https://github.com/ful1e5/Bibata_Cursor/releases/latest/download/Bib
 if [[ "${1:-}" != "--yes" ]]; then
   cat <<EOF
 Essentials installer — installs whatever is missing:
-  - sudo dnf: fish ptyxis fastfetch btop cava bat mangohud qt6ct eza zoxide fzf,
-    adw-gtk3 theme, GNOME user-theme extension, inferna-ring build deps
-  - sudo dnf (COPR): starship (atim/starship), yazi (lihaohong/yazi)
+  - sudo dnf: fish fastfetch python3 btop cava bat mangohud qt6ct eza zoxide fzf,
+    adw-gtk3 theme, GNOME user-theme extension
+  - sudo dnf (COPR): ghostty (scottames/ghostty), starship (atim/starship), yazi (lihaohong/yazi)
   - FiraCode Nerd Font       -> ~/.local/share/fonts/  (no sudo, your default font)
   - Bibata-Modern-Ice cursor -> ~/.local/share/icons/  (no sudo)
   - Fish as your login shell (chsh asks for your password)

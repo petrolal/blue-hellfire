@@ -6,6 +6,7 @@
 #   ~/.config/fish/user-fish.fish     this machine only, never tracked
 # Set any of these to 0 in a personal file to turn that default off:
 #   inferna_colors  inferna_aliases  inferna_prompt  inferna_startup_fetch
+# inferna_logo_seconds: how long the startup logo animates in non-Kitty terminals (default 3, 0 = still).
 
 set -l inferna_fish_dir (path dirname (path resolve (status filename)))
 
@@ -118,14 +119,18 @@ if status is-interactive
         end
     end
 
-    # Full dashboard & live spinning high-res 3D GLSL ring
+    # Full dashboard, and the pixel-art logo animating until a key is pressed.
+    set -l hellfire_fetch (path dirname $inferna_fish_dir)/logo/hellfire-fetch
     __inferna_free dash; and alias dash "fastfetch"
-    __inferna_free ring3d; and alias ring3d "inferna-ring --kitty --size 420 --cols 36 --rows 18 --animate"
+    if __inferna_free hellfire; and test -x $hellfire_fetch
+        alias hellfire "$hellfire_fetch --loop -- --config $HOME/.config/fastfetch/compact.jsonc"
+    end
 
-    # Quick system info on each new interactive shell (skip in nested panes/editors).
-    # In a Kitty-graphics-protocol terminal (Ghostty) with inferna-ring built,
-    # spin the 3D ring beside compact fastfetch; otherwise (e.g. Ptyxis,
-    # which can't render it) just show fastfetch.
+    # Quick system info on each new interactive shell (skip in nested panes/editors), with the
+    # pixel-art sprite (logo/frames/) beside it, scaled to fastfetch's height. In Kitty-graphics
+    # terminals (Ghostty, Kitty, WezTerm) the terminal loops it forever and the prompt is free
+    # at once (the old 3D ring's method). Terminals without Kitty graphics (e.g. Ptyxis/VTE) get it
+    # redrawn as text for inferna_logo_seconds (default 3; 0 = still); any key stops it early.
     if __inferna_on inferna_startup_fetch
         and test "$SHLVL" -le 1
         and not set -q INSIDE_EMACS
@@ -133,12 +138,9 @@ if status is-interactive
         and not set -q TMUX
         and command -q fastfetch
         and test -f "$HOME/.config/fastfetch/compact.jsonc"
-        if test "$TERM_PROGRAM" = "ghostty"
-            and test "$COLUMNS" -ge 80
-            and test "$LINES" -ge 18
-            and command -q inferna-ring
-            env INFERNA_SHELL="fish $FISH_VERSION" inferna-ring --kitty-loop --size 256 --frames 240 --fps 33 --cols 32 --rows 16 \
-                --side-cmd "fastfetch --config $HOME/.config/fastfetch/compact.jsonc"
+        if test -x $hellfire_fetch; and command -q python3
+            set -q inferna_logo_seconds; or set -l inferna_logo_seconds 3
+            $hellfire_fetch --seconds $inferna_logo_seconds -- --config "$HOME/.config/fastfetch/compact.jsonc"
         else
             fastfetch --config "$HOME/.config/fastfetch/compact.jsonc"
         end

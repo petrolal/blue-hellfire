@@ -24,12 +24,11 @@ First, optional installers (scripts/*.sh) run — each asks separately:
   - GNOME extensions configured in gnome/extensions.dconf
 
 Then this will symlink the GNOME dotfiles into your home folder:
-  - fastfetch config & branding    -> ~/.config/fastfetch/
+  - fastfetch config & branding    -> ~/.config/fastfetch/ (+ hellfire-fetch -> ~/.local/bin/)
   - GNOME themes (Inferna, etc.)   -> ~/.themes/
   - GTK4 / GTK3 CSS overrides      -> ~/.config/gtk-{4,3}.0/gtk.css
   - Default wallpapers             -> ~/.local/share/backgrounds/inferna/
   - Theme & extension helpers      -> ~/.local/bin/inferna-{theme,extensions}
-  - inferna-ring (3D GLSL ring)    -> built in ring/build/, linked to ~/.local/bin/ (skipped if no gcc/EGL-GLESv2 headers)
   - Fish base config               -> ~/.config/fish/config.fish
   - Fish conf.d snippets           -> ~/.config/fish/conf.d/inferna-*.fish
   - Fish personal files (if missing) -> fish/users/$USER.fish, ~/.config/fish/user-fish.fish
@@ -38,7 +37,7 @@ Then this will symlink the GNOME dotfiles into your home folder:
   - MangoHud & Qt6 Inferna themes  -> ~/.config/{MangoHud,qt6ct,environment.d}/
   - VS Code settings.json          -> ~/.config/Code/User/settings.json
   - Zed settings.json & theme      -> ~/.config/zed/{settings.json,themes/}
-  - Ptyxis Inferna palette         -> ~/.local/share/org.gnome.Ptyxis/palettes/, set on the default profile
+  - Ghostty config                 -> ~/.config/ghostty/config (+ default terminal, Ctrl+Alt+T)
 
 Anything replaced is backed up to ~/.config/blue-hellfire-backup/.
 EOF
@@ -57,7 +56,7 @@ mkdir -p "$config/blue-hellfire-backup"
 backup="$(mktemp -d "$config/blue-hellfire-backup/$(date +%Y%m%d-%H%M%S)-XXXX")"
 
 source "$here/install/lib.sh"
-for step in fastfetch gnome ring shell tui editors terminal; do
+for step in fastfetch gnome shell tui editors terminal; do
   source "$here/install/$step.sh"
 done
 

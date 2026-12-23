@@ -1,0 +1,45 @@
+# Inferna "Fedora Blue Hellfire" — Ghostty terminal configuration (managed by blue-hellfire).
+# Ghostty is the rice's terminal because it speaks the Kitty graphics protocol,
+# including animation: the startup sprite (logo/hellfire-fetch) is uploaded once
+# and Ghostty itself loops it forever while you keep using the shell.
+
+# Font
+font-family = FiraCode Nerd Font
+font-size = 11
+
+# First window opens wide enough for the startup sprite + fastfetch side by side
+# (the default is ~85 columns, which is too narrow). Size in terminal cells.
+window-width = 110
+window-height = 32
+
+# Native GNOME / Libadwaita look
+window-padding-x = 12
+window-padding-y = 10
+window-padding-balance = true
+background-opacity = 0.94
+confirm-close-surface = false
+
+# Inferna palette (same colors as the GNOME, Zed and fish themes)
+background = 0d1117
+foreground = e6edf3
+cursor-color = 51a2da
+cursor-text = 0d1117
+selection-background = 1a2330
+selection-foreground = e6edf3
+
+palette = 0=#1a2330
+palette = 1=#db3279
+palette = 2=#38bc3b
+palette = 3=#f5a326
+palette = 4=#3c6eb4
+palette = 5=#b193c8
+palette = 6=#58c4ff
+palette = 7=#e6edf3
+palette = 8=#5c708a
+palette = 9=#eb7434
+palette = 10=#58d65b
+palette = 11=#ffc14d
+palette = 12=#51a2da
+palette = 13=#c7acda
+palette = 14=#aad0ee
+palette = 15=#ffffff

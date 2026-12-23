@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""fastfetch with the animated pixel-art sprite (blue-hellfire).
+
+Usage: hellfire-fetch [--seconds N] [--fps N] [--loop] [-- FASTFETCH_ARGS...]
+
+The sprite (logo/frames/frameN.ppm) is scaled so it is exactly as tall as
+fastfetch's output, and printed with fastfetch beside it.
+
+Kitty-graphics terminals (Ghostty, Kitty, WezTerm): same method as the old 3D
+ring's --kitty-loop. Every frame is uploaded once, the terminal is told to loop
+them forever (a=a,s=3,v=1), and this exits immediately. The terminal itself plays
+the animation, so it never stops and the shell is free right away.
+
+Other terminals (Ptyxis/VTE has no image protocol): the sprite is drawn as
+true-color half-block text, and this process redraws it in place for --seconds
+(default 3; 0 = still), or until any key (left unread for the prompt). --loop
+keeps going until a key is pressed.
+"""
+import argparse
+import base64
+import glob
+import os
+import select
+import shutil
+import subprocess
+import sys
+import termios
+import time
+import tty
+import zlib
+
+here = os.path.dirname(os.path.realpath(__file__))
+ap = argparse.ArgumentParser()
+ap.add_argument("--seconds", type=float, default=3.0)
+ap.add_argument("--fps", type=float, default=7.0)
+ap.add_argument("--loop", action="store_true", help="text mode: animate until a key is pressed")
+ap.add_argument("--frames", default=os.path.join(here, "frames"))
+ap.add_argument("--gap", type=int, default=4, help="columns between the sprite and fastfetch")
+ap.add_argument("fastfetch_args", nargs="*")
+a = ap.parse_args()
+
+out = sys.stdout
+fastfetch = ["fastfetch", "--pipe", "false", "--logo-type", "none", *a.fastfetch_args]
+if not out.isatty():
+    os.execvp(fastfetch[0], fastfetch)
+
+paths = sorted(glob.glob(os.path.join(a.frames, "frame*.ppm")))
+info = subprocess.run(fastfetch, stdout=subprocess.PIPE, text=True).stdout.rstrip("\n").split("\n")
+while info and not info[-1].strip():
+    info.pop()
+rows = len(info)
+if not paths or rows < 4:
+    out.write("\n".join(info) + "\n")
+    sys.exit(0)
+
+
+# ---- frames: load, scale to `rows` cells tall (2 pixels per cell), find transparency ----
+def load_ppm(path):
+    data = open(path, "rb").read()
+    # "P6 W H MAX" then exactly one whitespace byte, then raw pixels (which may
+    # themselves start with whitespace-valued bytes, so don't split() them).
+    head, pos = [], 0
+    while len(head) < 4:
+        while data[pos:pos + 1].isspace():
+            pos += 1
+        end = pos
+        while not data[end:end + 1].isspace():
+            end += 1
+        head.append(data[pos:end])
+        pos = end
+    w, h = int(head[1]), int(head[2])
+    return w, h, data[pos + 1:pos + 1 + w * h * 3]
+
+
+def scale(src, sw, sh, dw, dh):
+    """Box-filter downscale of packed RGB bytes (the averaging keeps it from aliasing)."""
+    pix = []
+    for y in range(dh):
+        y0, y1 = y * sh // dh, max((y + 1) * sh // dh, y * sh // dh + 1)
+        for x in range(dw):
+            x0, x1 = x * sw // dw, max((x + 1) * sw // dw, x * sw // dw + 1)
+            r = g = b = 0
+            for yy in range(y0, y1):
+                row = (yy * sw) * 3
+                for xx in range(x0, x1):
+                    i = row + xx * 3
+                    r += src[i]; g += src[i + 1]; b += src[i + 2]
+            n = (y1 - y0) * (x1 - x0)
+            pix.append((r / n, g / n, b / n))
+    return pix
+
+
+def enhance(pix, color=1.35, contrast=1.25):
+    """Push saturation and contrast back up after downscaling, so it reads as pixel art."""
+    gray = [0.299 * r + 0.587 * g + 0.114 * b for r, g, b in pix]
+    mean = sum(gray) / len(gray)
+    res = []
+    for (r, g, b), l in zip(pix, gray):
+        c = [l + color * (v - l) for v in (r, g, b)]
+        res.append(tuple(min(255, max(0, round(mean + contrast * (v - mean)))) for v in c))
+    return res
+
+
+sw, sh, first = load_ppm(paths[0])
+bg = tuple(first[0:3])  # the sheet's background color, top-left pixel
+h_px = rows * 2
+w_px = max(1, round(sw * h_px / sh))
+frames = []
+for p in paths:
+    fw, fh, data = load_ppm(p)
+    pix = enhance(scale(data, fw, fh, w_px, h_px))
+    frames.append([None if max(abs(v - c) for v, c in zip(px, bg)) <= 34 else px for px in pix])
+
+cols = w_px  # one half-block cell is a square pair of pixels
+pad = " " * a.gap
+kitty = (os.environ.get("TERM_PROGRAM") in ("ghostty", "WezTerm")
+         or os.environ.get("TERM") == "xterm-kitty" or "KITTY_WINDOW_ID" in os.environ)
+
+
+def side_by_side(logo_lines):
+    # Autowrap off (DECAWM) while printing: in a narrow window the info text is clipped
+    # at the right edge instead of wrapping and breaking the side-by-side layout.
+    blank = " " * cols
+    return "\x1b[?7l" + "".join((logo_lines[r] if logo_lines else blank) + "\x1b[0m" + pad + info[r] + "\x1b[0m\n"
+                                for r in range(rows)) + "\x1b[?7h"
+
+
+# ---- Kitty graphics: upload all frames, let the terminal loop them forever, exit ----
+if kitty:
+    up = 8  # nearest-neighbour upscale so the terminal's own scaling keeps hard pixel edges
+    gap_ms = round(1000 / a.fps)
+    img_id = (os.getpid() & 0x7FFF) + 100
+
+    def rgba(frame):
+        rows_b = []
+        for y in range(h_px):
+            line = b"".join((bytes((*px, 255)) if px else b"\0\0\0\0") * up
+                            for px in frame[y * w_px:(y + 1) * w_px])
+            rows_b.extend([line] * up)
+        return zlib.compress(b"".join(rows_b))
+
+    def chunks(header, payload):
+        b64 = base64.standard_b64encode(payload)
+        parts = [b64[i:i + 4096] for i in range(0, len(b64), 4096)]
+        s = []
+        for i, part in enumerate(parts):
+            more = 1 if i < len(parts) - 1 else 0
+            s.append(("\x1b_G%s,m=%d;" % (header, more) if i == 0 else "\x1b_Gm=%d;" % more)
+                     + part.decode() + "\x1b\\")
+        return "".join(s)
+
+    W, H = w_px * up, h_px * up
+    buf = [side_by_side(None), "\x1b[%dA\r" % rows, "\x1b[?2026h"]
+    for k, frame in enumerate(frames):
+        z = rgba(frame)
+        if k == 0:
+            buf.append(chunks("a=T,f=32,o=z,s=%d,v=%d,c=%d,r=%d,i=%d,p=1,q=2,C=1" % (W, H, cols, rows, img_id), z))
+            buf.append("\x1b_Ga=a,i=%d,r=1,z=%d,q=2\x1b\\" % (img_id, gap_ms))
+        else:
+            buf.append(chunks("a=f,f=32,o=z,s=%d,v=%d,i=%d,z=%d,X=1,q=2" % (W, H, img_id, gap_ms), z))
+    # Start the terminal's native infinite loop (s=3 running, v=1 loop forever)
+    buf.append("\x1b_Ga=a,i=%d,s=3,v=1,q=2\x1b\\" % img_id)
+    buf.append("\x1b[?2026l\x1b[%dB\r" % rows)
+    out.write("".join(buf))
+    out.flush()
+    sys.exit(0)
+
+
+# ---- text mode (Ptyxis): half-block frames, redrawn in place by this process ----
+def halfblocks(frame):
+    lines = []
+    for r in range(rows):
+        s = []
+        for x in range(w_px):
+            top, bot = frame[(2 * r) * w_px + x], frame[(2 * r + 1) * w_px + x]
+            if top is None and bot is None:
+                s.append("\x1b[0m ")
+            elif bot is None:
+                s.append("\x1b[0m\x1b[38;2;%d;%d;%dm\u2580" % top)
+            elif top is None:
+                s.append("\x1b[0m\x1b[38;2;%d;%d;%dm\u2584" % bot)
+            else:
+                s.append("\x1b[38;2;%d;%d;%dm\x1b[48;2;%d;%d;%dm\u2580" % (top + bot))
+        lines.append("".join(s) + "\x1b[0m")
+    return lines
+
+
+text = [halfblocks(f) for f in frames]
+out.write(side_by_side(text[0]))
+out.flush()
+if (a.seconds <= 0 and not a.loop) or not sys.stdin.isatty() or rows >= shutil.get_terminal_size().lines:
+    sys.exit(0)  # still logo (or it would scroll off while animating)
+
+
+def draw(lines):
+    # Up to the sprite's first row, rewrite its cells, then back down to where we were.
+    out.write("\x1b[%dA\r" % rows + "".join(l + "\x1b[1B\r" for l in lines))
+    out.flush()
+
+
+fd = sys.stdin.fileno()
+saved = termios.tcgetattr(fd)
+out.write("\x1b[?25l")
+try:
+    tty.setcbreak(fd, termios.TCSANOW)  # see single keypresses without waiting for Enter
+    end = time.monotonic() + (float("inf") if a.loop else a.seconds)
+    i = 0
+    while time.monotonic() < end:
+        draw(text[i % len(text)])
+        i += 1
+        if select.select([fd], [], [], 1 / a.fps)[0]:
+            break  # a key is waiting: stop, but don't read it
+except KeyboardInterrupt:
+    pass
+finally:
+    draw(text[0])
+    termios.tcsetattr(fd, termios.TCSANOW, saved)  # TCSANOW keeps typed-ahead input
+    out.write("\x1b[?25h")
+    out.flush()
