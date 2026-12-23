@@ -59,12 +59,21 @@ These *do* install software — see Optional Installers below.
 
 ## Install
 
-```bash
-git clone https://github.com/petrolal/inferna-dotfiles.git ~/inferna-dotfiles
-cd ~/inferna-dotfiles
-./install.sh          # asks once before changing anything
-./install.sh --yes    # or skip the prompt
-```
+On a fresh Fedora Workstation:
+
+1. Log in to your **GNOME session** and open a terminal there. The theme, GNOME Terminal profile and extensions are written to GNOME's settings, which needs the running session. From a TTY or SSH those steps are skipped.
+2. Clone and run:
+   ```bash
+   git clone https://github.com/petrolal/inferna-dotfiles.git ~/inferna-dotfiles
+   cd ~/inferna-dotfiles
+   ./install.sh          # asks once, then each installer asks for itself
+   ./install.sh --yes    # or say yes to everything (sudo/chsh still ask for your password)
+   ```
+   Answer yes to the three installers for the full look (packages, fonts, cursor, extensions).
+3. **Log out and back in** once. That loads the new extensions and the Shell theme, Fish as your login shell, and `QT_QPA_PLATFORMTHEME=qt6ct` for Qt apps.
+4. Optional: commit `fish/users/$USER.fish` so your personal Fish config follows you.
+
+Re-running `./install.sh` is safe: it only installs what's missing and backs up anything it replaces.
 
 What it does:
 - Symlinks every config file into `~/.config/...` (and theme files into `~/.themes/`), so editing the live config edits the repo. The only things that aren't links: your personal `~/.config/fish/user-fish.fish` (yours, untracked), and GNOME/GNOME Terminal settings, which live in dconf and are loaded from `gnome-terminal/profile.dconf` / `gnome/extensions.dconf` instead.
@@ -79,11 +88,12 @@ Nothing in the dotfiles step needs root, installs a package, or touches a file o
 
 ## Optional Installers
 
-Before the dotfiles, `install.sh` runs every executable `scripts/*.sh` in name order. Each asks `[y/N]` on its own (or skips the prompt with `./install.sh --yes`), and each can also be run directly. Both use `sudo dnf`, and only for packages that are missing.
+Before the dotfiles, `install.sh` runs every executable `scripts/*.sh` in name order. Each asks `[y/N]` on its own (or skips the prompt with `./install.sh --yes`), and each can also be run directly. They use `sudo dnf` only for packages that are missing.
 
-- **[`scripts/10-essentials.sh`](scripts/10-essentials.sh)** — the tools these dotfiles configure: fish, fastfetch, btop, cava, bat, gnome-terminal, mangohud, qt6ct, the `inferna-ring` build deps, plus starship and yazi from COPR (`atim/starship`, `lihaohong/yazi`).
-- **[`scripts/20-dev-tools.sh`](scripts/20-dev-tools.sh)** — pyenv + latest Python 3, SDKMAN (just the `sdk` tool), and nvm + latest Node & npm, all under `$HOME`, wired into Fish via a generated `~/.config/fish/conf.d/inferna-dev-tools.fish`. Uses sudo only for missing Python build headers. Leaves `~/.bashrc`/`~/.zshrc` alone.
+- **[`scripts/10-essentials.sh`](scripts/10-essentials.sh)** — the tools these dotfiles configure: fish, fastfetch, btop, cava, bat, eza, zoxide, fzf, gnome-terminal, mangohud, qt6ct, the `adw-gtk3` theme, the GNOME user-theme extension, Fira Code (VS Code), the `inferna-ring` build deps, plus starship and yazi from COPR (`atim/starship`, `lihaohong/yazi`). Also downloads JetBrainsMono Nerd Font and the Bibata-Modern-Ice cursor into `~/.local/share/`, and offers to make Fish your login shell.
+- **[`scripts/20-dev-tools.sh`](scripts/20-dev-tools.sh)** — pyenv + latest Python 3, SDKMAN (just the `sdk` tool), and nvm + latest Node & npm, all under `$HOME`, wired into Fish via [`fish/conf.d/inferna-dev-tools.fish`](fish/conf.d/inferna-dev-tools.fish). Uses sudo only for missing Python build headers. Leaves `~/.bashrc`/`~/.zshrc` alone.
   - `sdk` and `nvm` work in Fish through small bash wrappers. New Fish shells follow `nvm alias default` automatically; `nvm use` only affects the bash subshell, so it can't switch the current Fish session.
+- **[`scripts/30-gnome-extensions.sh`](scripts/30-gnome-extensions.sh)** — installs and enables the extensions whose settings are in `gnome/extensions.dconf`: Blur my Shell, Caffeine and GameMode (dnf), and Rounded Window Corners Reborn and Space Bar (from extensions.gnome.org, into `~/.local/share/gnome-shell/extensions/`).
 
 ## Repo Layout for `install.sh`
 
@@ -96,6 +106,7 @@ Before the dotfiles, `install.sh` runs every executable `scripts/*.sh` in name o
 | `inferna-theme Inferna` | Apply / live-reload the Inferna GNOME, GTK & cursor theme |
 | `inferna-theme --list` / `--reset` | List available themes / revert to GNOME defaults |
 | `inferna-extensions save` / `load` | Snapshot or restore GNOME extension dconf settings |
+| `inferna-extensions enable <uuid>...` | Enable extensions (even ones GNOME hasn't loaded yet) |
 | `dash` | Full themed `fastfetch` dashboard |
 | `ring3d` | Interactive high-resolution live 3D GLSL Fedora ring (Kitty-protocol terminals) |
 | `btop` / `y` / `cava` | Resource monitor, Yazi file manager, audio visualizer |

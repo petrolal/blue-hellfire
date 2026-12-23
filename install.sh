@@ -19,8 +19,9 @@ fi
 if [[ "${1:-}" != "--yes" ]]; then
   cat <<EOF
 First, optional installers (scripts/*.sh) run — each asks separately:
-  - Essential packages (dnf/COPR) for everything below
+  - Essentials: packages (dnf/COPR), Nerd Font, cursor, Fish as login shell
   - Dev tools: pyenv + Python, SDKMAN, nvm + Node
+  - GNOME extensions configured in gnome/extensions.dconf
 
 Then this will symlink the GNOME dotfiles into your home folder:
   - fastfetch config & branding    -> ~/.config/fastfetch/
@@ -34,7 +35,7 @@ Then this will symlink the GNOME dotfiles into your home folder:
   - Fish personal files (if missing) -> fish/users/$USER.fish, ~/.config/fish/user-fish.fish
   - Starship prompt config         -> ~/.config/starship.toml
   - Inferna TUI suite              -> ~/.config/{btop,yazi,cava,bat}/
-  - MangoHud & Qt6 Inferna themes  -> ~/.config/{MangoHud,qt6ct}/
+  - MangoHud & Qt6 Inferna themes  -> ~/.config/{MangoHud,qt6ct,environment.d}/
   - VS Code settings.json          -> ~/.config/Code/User/settings.json
   - Zed settings.json & theme      -> ~/.config/zed/{settings.json,themes/}
   - GNOME Terminal profile         -> default profile's dconf (colors, font)

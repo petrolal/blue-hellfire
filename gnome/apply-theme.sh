@@ -137,12 +137,10 @@ apply_theme() {
       gsettings reset org.gnome.desktop.screensaver picture-uri 2>/dev/null || true
     fi
 
-    # Enable user-themes extension if GNOME Shell already sees it, and force
+    # Enable the user-themes extension (takes effect now, or at next login if just installed), and force
     # live-reload of GNOME Shell CSS via dconf.
     if [[ -f "$src/gnome-shell/gnome-shell.css" ]]; then
-      if command -v gnome-extensions >/dev/null 2>&1; then
-        gnome-extensions enable user-theme@gnome-shell-extensions.gcampax.github.com 2>/dev/null || true
-      fi
+      "$repo_root/gnome/extensions-dconf.sh" enable user-theme@gnome-shell-extensions.gcampax.github.com >/dev/null 2>&1 || true
       if command -v dconf >/dev/null 2>&1; then
         dconf write /org/gnome/shell/extensions/user-theme/name "''" 2>/dev/null || true
         dconf write /org/gnome/shell/extensions/user-theme/name "'$name'" 2>/dev/null || true

@@ -13,7 +13,7 @@ nvm_dir="$HOME/.nvm"
 fish_file="$HOME/.config/fish/conf.d/inferna-dev-tools.fish"
 
 # pyenv's suggested Fedora build environment, plus zip/unzip for SDKMAN.
-build_deps=(make gcc patch zlib-devel bzip2 bzip2-devel readline-devel sqlite sqlite-devel
+build_deps=(make gcc patch zlib-ng-compat-devel bzip2 bzip2-devel readline-devel sqlite sqlite-devel
   openssl-devel tk-devel libffi-devel xz-devel libuuid-devel gdbm-libs libnsl2 zip unzip)
 
 if [[ "${1:-}" != "--yes" ]]; then
@@ -38,7 +38,7 @@ echo "Checking build dependencies..."
 if command -v rpm >/dev/null 2>&1; then
   missing=()
   for pkg in "${build_deps[@]}"; do
-    rpm -q "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
+    rpm -q --whatprovides "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
   done
   if ((${#missing[@]})); then
     echo "  Missing: ${missing[*]}"

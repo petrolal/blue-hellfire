@@ -4,6 +4,7 @@
 # Usage:
 #   inferna-extensions save   Dump /org/gnome/shell/extensions/ into gnome/extensions.dconf
 #   inferna-extensions load   Restore gnome/extensions.dconf into dconf
+#   inferna-extensions enable <uuid>...   Add extensions to GNOME's enabled list
 set -euo pipefail
 
 script_path="$(readlink -f "${BASH_SOURCE[0]}")"
@@ -15,6 +16,7 @@ usage() {
 Usage:
   $(basename "$0") save   Snapshot GNOME extension settings to $dconf_file
   $(basename "$0") load   Restore GNOME extension settings from $dconf_file
+  $(basename "$0") enable <uuid>...   Enable extensions (installed ones load now or at next login)
 EOF
 }
 
@@ -50,8 +52,26 @@ load_extensions() {
   echo "Restored GNOME extension settings from $dconf_file"
 }
 
+# Writes the gsettings list directly instead of 'gnome-extensions enable', which
+# refuses extensions GNOME Shell hasn't loaded yet (freshly installed, on Wayland).
+enable_extensions() {
+  require_dconf
+  local current uuid have e list=()
+  current="$(gsettings get org.gnome.shell enabled-extensions)"
+  mapfile -t list < <(grep -oE "'[^']+'" <<<"$current" | tr -d "'")
+  for uuid in "$@"; do
+    have=0
+    for e in "${list[@]}"; do [[ "$e" == "$uuid" ]] && have=1; done
+    ((have)) || list+=("$uuid")
+  done
+  gsettings set org.gnome.shell disable-user-extensions false
+  gsettings set org.gnome.shell enabled-extensions "[$(printf "'%s', " "${list[@]}" | sed 's/, $//')]"
+  echo "Enabled: $*"
+}
+
 case "${1:-}" in
   save) save_extensions ;;
+  enable) shift; enable_extensions "$@" ;;
   load) load_extensions ;;
   ""|-h|--help) usage ;;
   *) usage >&2; exit 1 ;;
