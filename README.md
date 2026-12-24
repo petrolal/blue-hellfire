@@ -49,7 +49,7 @@ These *do* install software — see Optional Installers below.
   - MangoHud and Qt6 theme config to match the rest.
 - **Editor Themes ([`vscode/`](vscode/), [`nvim/`](nvim/), [`zed/`](zed/)):**
   - **VS Code** and **Zed**: `install.sh` symlinks [`vscode/settings.json`](vscode/settings.json) and [`zed/settings.json`](zed/settings.json) (and the Zed theme file) straight to `~/.config/Code/User/settings.json` and `~/.config/zed/`. Unlike every other file in this repo, these are your *whole* settings.json, not just the rice colors — this repo is the source of truth for all of your VS Code/Zed settings, personal ones included, not just the theme.
-  - **Neovim**: not symlinked (there's no single settings file to take over) — copy/symlink [`nvim/colors/fedora-hellfire.lua`](nvim/colors/fedora-hellfire.lua) into your own `colors/` directory yourself, then `:colorscheme fedora-hellfire`.
+  - **Neovim**: not symlinked (there's no single settings file to take over) — copy/symlink [`nvim/colors/blue-hellfire.lua`](nvim/colors/blue-hellfire.lua) into your own `colors/` directory yourself, then `:colorscheme blue-hellfire`.
 
 ## Install
 

@@ -1,6 +1,6 @@
 -- Inferna "Fedora Blue Hellfire" colorscheme for Neovim.
 -- A plain colors/*.lua file, no plugin required: copy or symlink it into
--- your own nvim config's colors/ directory, then `:colorscheme fedora-hellfire`.
+-- your own nvim config's colors/ directory, then `:colorscheme blue-hellfire`.
 
 vim.cmd("hi clear")
 if vim.fn.exists("syntax_on") == 1 then
@@ -8,7 +8,7 @@ if vim.fn.exists("syntax_on") == 1 then
 end
 vim.o.termguicolors = true
 vim.o.background = "dark"
-vim.g.colors_name = "fedora-hellfire"
+vim.g.colors_name = "blue-hellfire"
 
 local c = {
   bg_void = "#0D1117",

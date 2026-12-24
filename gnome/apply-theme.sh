@@ -126,9 +126,9 @@ apply_theme() {
       gsettings set org.gnome.desktop.background picture-uri "$uri" 2>/dev/null || true
       gsettings set org.gnome.desktop.background picture-uri-dark "$uri" 2>/dev/null || true
       gsettings set org.gnome.desktop.screensaver picture-uri "$uri" 2>/dev/null || true
-    elif [[ -f "$repo_root/assets/wallpapers/fedora-hellfire.jpeg" ]]; then
-      local default_wp="$HOME/.local/share/backgrounds/inferna/fedora-hellfire.jpeg"
-      [[ -e "$default_wp" ]] || default_wp="$repo_root/assets/wallpapers/fedora-hellfire.jpeg"
+    elif [[ -f "$repo_root/assets/wallpapers/blue-hellfire.jpeg" ]]; then
+      local default_wp="$HOME/.local/share/backgrounds/inferna/blue-hellfire.jpeg"
+      [[ -e "$default_wp" ]] || default_wp="$repo_root/assets/wallpapers/blue-hellfire.jpeg"
       local uri="file://$(readlink -f "$default_wp")"
       gsettings set org.gnome.desktop.background picture-uri "$uri" 2>/dev/null || true
       gsettings set org.gnome.desktop.background picture-uri-dark "$uri" 2>/dev/null || true

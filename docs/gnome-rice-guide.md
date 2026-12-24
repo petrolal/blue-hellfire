@@ -10,7 +10,7 @@ Este guia explica a estrutura de temas, CSS, papel de parede e extensões do GNO
 blue-hellfire/
 ├── assets/
 │   └── wallpapers/
-│       └── fedora-hellfire.jpeg                  # Papel de parede default do tema Inferna
+│       └── blue-hellfire.jpeg                  # Papel de parede default do tema Inferna
 ├── gnome/
 │   ├── apply-theme.sh                    # Helper `inferna-theme` (aplicar / recarregar / resetar)
 │   ├── extensions-dconf.sh               # Helper `inferna-extensions` (salvar / restaurar dconf)
@@ -76,7 +76,7 @@ cursores, etc.) — `install.sh` só symlinka configuração sobre isso.
    ```
 
 ### 4. Trocar o papel de parede default
-Substitua [`assets/wallpapers/fedora-hellfire.jpeg`](../assets/wallpapers/fedora-hellfire.jpeg) (é o fallback que `inferna-theme` usa quando o tema ativo não define o seu próprio `wallpaper.*`), ou prefira o caminho do passo 3: dê ao seu próprio tema um `wallpaper.*`/`WALLPAPER=` em `theme.env`.
+Substitua [`assets/wallpapers/blue-hellfire.jpeg`](../assets/wallpapers/blue-hellfire.jpeg) (é o fallback que `inferna-theme` usa quando o tema ativo não define o seu próprio `wallpaper.*`), ou prefira o caminho do passo 3: dê ao seu próprio tema um `wallpaper.*`/`WALLPAPER=` em `theme.env`.
 
 ---
 
