@@ -14,15 +14,16 @@ ext_dir="$HOME/.local/share/gnome-shell/extensions"
 declare -A packaged=(
   [gnome-shell-extension-blur-my-shell]=blur-my-shell@aunetx
   [gnome-shell-extension-caffeine]=caffeine@patapon.info
-  [gnome-shell-extension-gamemode]=gamemodeshellextension@trsnaqe.com
 )
-ego=(rounded-window-corners@fxgn space-bar@luchrioh)
+# GameMode comes from extensions.gnome.org too: Fedora's package lags behind
+# GNOME releases (20.0 stops at GNOME 50) and the Shell won't load it on newer ones.
+ego=(rounded-window-corners@fxgn space-bar@luchrioh gamemodeshellextension@trsnaqe.com)
 
 if [[ "${1:-}" != "--yes" ]]; then
   cat <<EOF
 GNOME extensions installer — installs and enables whatever is missing:
-  - sudo dnf: Blur my Shell, Caffeine, GameMode
-  - extensions.gnome.org -> ~/.local/share/gnome-shell/extensions/: Rounded Window Corners Reborn, Space Bar
+  - sudo dnf: Blur my Shell, Caffeine
+  - extensions.gnome.org -> ~/.local/share/gnome-shell/extensions/: Rounded Window Corners Reborn, Space Bar, GameMode
 Newly installed extensions start after you log out and back in.
 EOF
   read -r -p "Install GNOME extensions? [y/N] " answer || answer=""
@@ -42,7 +43,10 @@ fi
 
 shell_major="$(gnome-shell --version | grep -oE '[0-9]+' | head -1)"
 for uuid in "${ego[@]}"; do
-  if [[ -d "$ext_dir/$uuid" || -d "/usr/share/gnome-shell/extensions/$uuid" ]]; then
+  # A system copy only counts if it supports this GNOME; otherwise the Shell skips it
+  # as OUT OF DATE, and a copy in $ext_dir (which takes precedence) is needed.
+  sys_meta="/usr/share/gnome-shell/extensions/$uuid/metadata.json"
+  if [[ -d "$ext_dir/$uuid" ]] || { [[ -f "$sys_meta" ]] && grep -q "\"$shell_major\"" "$sys_meta"; }; then
     echo "$uuid already installed."
     continue
   fi

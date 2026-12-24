@@ -38,6 +38,8 @@ cli-toggle=false
 indicator-position-max=1
 
 [gamemodeshellextension]
+active-color='rgb(100,200,255)'
+show-icon-only-when-active=true
 show-launch-notification=true
 
 [rounded-window-corners-reborn]
