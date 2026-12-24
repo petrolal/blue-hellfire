@@ -69,7 +69,14 @@ if [[ " ${missing[*]} " == *" steam "* ]] && ! dnf -q repoquery steam 2>/dev/nul
 fi
 
 echo "Installing: ${missing[*]}"
-sudo dnf install -y "${missing[@]}"
+# A mirror that hasn't synced the latest updates answers 404 for packages the
+# metadata lists (seen with i686 libs Steam pulls, e.g. lame-libs). Retry once with
+# fresh metadata so dnf re-resolves mirrors from the metalink.
+if ! sudo dnf install -y --refresh "${missing[@]}"; then
+  echo "Install failed (often a mirror that is not in sync yet); refreshing metadata and retrying once..." >&2
+  sudo dnf clean metadata
+  sudo dnf install -y --refresh "${missing[@]}"
+fi
 
 echo "Gaming stack ready."
 echo "  Steam: launch it once to let it update itself."
