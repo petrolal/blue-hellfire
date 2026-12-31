@@ -2,8 +2,8 @@
 # Install blue-hellfire ("Fedora Blue Hellfire" GNOME rice on Fedora)
 # Anything replaced is copied to ~/.config/blue-hellfire-backup/<time>-<id>/ first.
 #
-#   ./install.sh          install, asking once before changing anything
-#   ./install.sh --yes    install without asking
+#   ./install.sh          pick optional installers with checkboxes, then confirm once
+#   ./install.sh --yes    install everything without asking
 #
 # Each dotfiles step lives in install/<name>.sh; optional installers in scripts/.
 set -euo pipefail
@@ -16,14 +16,20 @@ if [[ -n "${XDG_CONFIG_HOME:-}" && "$(realpath -m "$XDG_CONFIG_HOME")" != "$(rea
   exit 1
 fi
 
-if [[ "${1:-}" != "--yes" ]]; then
-  cat <<EOF
-First, optional installers (scripts/*.sh) run — each asks separately:
-  - Essentials: packages (dnf/COPR), Nerd Font, cursor, Fish as login shell
-  - Dev tools: pyenv + Python, SDKMAN, nvm + Node, Terraform, Ansible, rootless Docker
-  - GNOME extensions configured in gnome/extensions.dconf
+# path (relative to $here) | one-line label, shown in the checkbox menu below.
+installers=(
+  "scripts/10-essentials.sh|Essentials: packages (dnf/COPR), Nerd Font, cursor, Fish as login shell"
+  "scripts/20-dev-tools.sh|Dev tools: pyenv + Python, SDKMAN, nvm + Node, Terraform, Ansible, rootless Docker"
+  "scripts/30-gnome-extensions.sh|GNOME extensions configured in gnome/extensions.dconf"
+  "scripts/40-gaming.sh|Gaming: Steam, gamescope, GameMode, MangoHud"
+  "scripts/50-ides.sh|IDEs: Eclipse Installer + Spring Tool Suite"
+)
+selected=()
+for _ in "${installers[@]}"; do selected+=(1); done
 
-Then this will symlink the GNOME dotfiles into your home folder:
+print_dotfiles_summary() {
+  cat <<EOF
+This will symlink the GNOME dotfiles into your home folder:
   - fastfetch config & branding    -> ~/.config/fastfetch/ (+ hellfire-fetch -> ~/.local/bin/)
   - GNOME themes (Inferna, etc.)   -> ~/.themes/
   - GTK4 / GTK3 CSS overrides      -> ~/.config/gtk-{4,3}.0/gtk.css
@@ -41,14 +47,43 @@ Then this will symlink the GNOME dotfiles into your home folder:
 
 Anything replaced is backed up to ~/.config/blue-hellfire-backup/.
 EOF
+}
+
+if [[ "${1:-}" != "--yes" ]]; then
+  print_dotfiles_summary
+  echo "Optional installers (scripts/*.sh) — pick what to also install, each asking for sudo where it needs it:"
+  while true; do
+    echo
+    for i in "${!installers[@]}"; do
+      mark=" "; [[ "${selected[$i]}" == 1 ]] && mark="x"
+      printf "  [%s] %d) %s\n" "$mark" "$((i + 1))" "${installers[$i]#*|}"
+    done
+    read -r -p "Toggle number(s) (space-separated), 'a' all, 'n' none, Enter when done: " input || input=""
+    [[ -z "$input" ]] && break
+    if [[ "$input" == "a" ]]; then
+      for i in "${!selected[@]}"; do selected[$i]=1; done
+      continue
+    elif [[ "$input" == "n" ]]; then
+      for i in "${!selected[@]}"; do selected[$i]=0; done
+      continue
+    fi
+    for tok in $input; do
+      [[ "$tok" =~ ^[0-9]+$ ]] || continue
+      idx=$((tok - 1))
+      ((idx >= 0 && idx < ${#installers[@]})) || continue
+      [[ "${selected[$idx]}" == 1 ]] && selected[$idx]=0 || selected[$idx]=1
+    done
+  done
   read -r -p "Continue? [y/N] " answer || answer=""
   [[ "$answer" == [yY]* ]] || { echo "Nothing changed."; exit 0; }
 fi
 
-for script in "$here/scripts"/*.sh; do
+for i in "${!installers[@]}"; do
+  [[ "${selected[$i]}" == 1 ]] || continue
+  script="$here/${installers[$i]%%|*}"
   [[ -x "$script" ]] || continue
   echo
-  "$script" "${1:-}" || echo "  $(basename "$script") failed; continuing." >&2
+  "$script" --yes || echo "  $(basename "$script") failed; continuing." >&2
 done
 echo
 

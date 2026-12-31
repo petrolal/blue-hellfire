@@ -60,10 +60,10 @@ On a fresh Fedora Workstation:
    ```bash
    git clone https://github.com/petrolal/blue-hellfire.git ~/blue-hellfire
    cd ~/blue-hellfire
-   ./install.sh          # asks once, then each installer asks for itself
-   ./install.sh --yes    # or say yes to everything (sudo/chsh still ask for your password)
+   ./install.sh          # check/uncheck optional installers, then confirm once
+   ./install.sh --yes    # or install everything without asking (sudo/chsh still ask for your password)
    ```
-   Answer yes to the three installers for the full look (packages, fonts, cursor, extensions).
+   Leave every box checked (the default) for the full look (packages, fonts, cursor, extensions).
 3. **Log out and back in** once. That loads the new extensions and the Shell theme, Fish as your login shell, and `QT_QPA_PLATFORMTHEME=qt6ct` for Qt apps.
 4. Optional: commit `fish/users/$USER.fish` so your personal Fish config follows you.
 
@@ -81,13 +81,14 @@ Nothing in the dotfiles step needs root, installs a package, or touches a file o
 
 ## Optional Installers
 
-Before the dotfiles, `install.sh` runs every executable `scripts/*.sh` in name order. Each asks `[y/N]` on its own (or skips the prompt with `./install.sh --yes`), and each can also be run directly. They use `sudo dnf` only for packages that are missing.
+Before the dotfiles, `install.sh` shows a checkbox menu (all checked by default) for which of `scripts/*.sh` to run — toggle numbers, `a`/`n` for all/none, Enter to confirm — then runs the ones you kept checked, no further per-installer prompt (`./install.sh --yes` skips the menu and keeps everything checked). Each script can also be run directly, in which case it asks `[y/N]` on its own (or skips the prompt with `--yes`). They use `sudo dnf` only for packages that are missing.
 
 - **[`scripts/10-essentials.sh`](scripts/10-essentials.sh)** — the tools these dotfiles configure: fish, Ghostty, fastfetch, python3 (runs the logo animation), btop, cava, bat, eza, zoxide, fzf, mangohud, qt6ct, the `adw-gtk3` theme, the GNOME user-theme extension, plus Ghostty, starship and yazi from COPR (`scottames/ghostty`, `atim/starship`, `lihaohong/yazi`). Also downloads FiraCode Nerd Font (the default font for Ghostty, GNOME's monospace setting, qt6ct, VS Code and Zed) and the Bibata-Modern-Ice cursor into `~/.local/share/`, and offers to make Fish your login shell.
 - **[`scripts/20-dev-tools.sh`](scripts/20-dev-tools.sh)** — pyenv + latest Python 3, SDKMAN (just the `sdk` tool), and nvm + latest Node & npm, all under `$HOME`; plus Terraform (HashiCorp's repo), Ansible (Fedora) and **rootless Docker** (Docker CE repo). The Docker daemon runs as your user through `systemctl --user`, with no root daemon and no `docker` group. The `rootless` CLI context is selected, and `DOCKER_HOST` is set from your next login for tools that ignore contexts (Testcontainers, IDEs). The Python tools are wired into Fish via [`fish/conf.d/inferna-dev-tools.fish`](fish/conf.d/inferna-dev-tools.fish). Uses sudo only to add the two vendor repos and install missing packages. Leaves `~/.bashrc`/`~/.zshrc` alone.
   - `sdk` and `nvm` work in Fish through small bash wrappers. New Fish shells follow `nvm alias default` automatically; `nvm use` only affects the bash subshell, so it can't switch the current Fish session.
 - **[`scripts/30-gnome-extensions.sh`](scripts/30-gnome-extensions.sh)** — installs and enables the extensions whose settings are in `gnome/extensions.dconf`: Blur my Shell and Caffeine (dnf), and Rounded Window Corners Reborn, Space Bar and GameMode (from extensions.gnome.org — Fedora's GameMode package lags behind new GNOME releases, into `~/.local/share/gnome-shell/extensions/`).
 - **[`scripts/40-gaming.sh`](scripts/40-gaming.sh)** — the gaming stack, built around **Steam** and what it needs to run games: `steam` from RPM Fusion nonfree (it pulls the 32-bit Mesa/SDL/glibc runtime libraries), `steam-devices` (controller udev rules), `gamescope`, `gamemode` and `mangohud`. With the RPM Fusion NVIDIA driver installed it also adds `xorg-x11-drv-nvidia-libs.i686`, the 32-bit NVIDIA libraries Steam and 32-bit/Proton games need on the NVIDIA GPU. It enables Fedora's bundled `rpmfusion-nonfree-steam` repo, or adds RPM Fusion free + nonfree when that repo is absent. Suggested Steam launch options: `gamemoderun mangohud %command%`.
+- **[`scripts/50-ides.sh`](scripts/50-ides.sh)** — the **IDEs** category: the **Eclipse Installer** (Oomph), JRE bundled, and by default **Spring Tool Suite** (STS, "Spring Tools for Eclipse") too — both into `~/.local/share/` side by side (`eclipse-installer/`, `spring-tool-suite/`), each symlinked under `~/.local/bin/` and given a GNOME app entry (`Categories=Development;IDE;` — `IDE` is a registered freedesktop.org *additional* category under the required `Development` one, so both group correctly in GNOME). Neither has a stable "latest" URL: Eclipse's newest quarterly release train (`download.eclipse.org/oomph/epp/<train>/R/`, trains ship March/June/September/December) is resolved by stepping back a quarter at a time until one is published; STS's newest build is scraped off its own download page (`spring.io/tools`). No sudo; nothing outside `$HOME`. To add another IDE to this category later, follow the same shape (resolve → install under `$apps_dir` → symlink → desktop entry).
 
 ## Repo Layout for `install.sh`
 
