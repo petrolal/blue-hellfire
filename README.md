@@ -47,9 +47,9 @@ These *do* install software — see Optional Installers below.
   - `inferna-extensions save|load` snapshots the dconf settings of whatever GNOME Shell extensions you've already installed — it doesn't install any.
 - **Gaming/Graphics Overlays ([`mangohud/`](mangohud/), [`qt6ct/`](qt6ct/)):**
   - MangoHud and Qt6 theme config to match the rest.
-- **Editor Themes ([`vscode/`](vscode/), [`nvim/`](nvim/), [`zed/`](zed/)):**
-  - **VS Code** and **Zed**: `install.sh` symlinks [`vscode/settings.json`](vscode/settings.json) and [`zed/settings.json`](zed/settings.json) (and the Zed theme file) straight to `~/.config/Code/User/settings.json` and `~/.config/zed/`. Unlike every other file in this repo, these are your *whole* settings.json, not just the rice colors — this repo is the source of truth for all of your VS Code/Zed settings, personal ones included, not just the theme.
-  - **Neovim**: not symlinked (there's no single settings file to take over) — copy/symlink [`nvim/colors/blue-hellfire.lua`](nvim/colors/blue-hellfire.lua) into your own `colors/` directory yourself, then `:colorscheme blue-hellfire`.
+- **Editor Themes ([`nvim/`](nvim/), [`vscode/`](vscode/), [`zed/`](zed/)):**
+  - **Neovim**: `install.sh` symlinks [`nvim/colors/blue-hellfire.lua`](nvim/colors/blue-hellfire.lua) into `~/.config/nvim/colors/blue-hellfire.lua` (without touching your `init.lua`/`init.vim`), then `:colorscheme blue-hellfire`.
+  - **VS Code** and **Zed**: kept in the repo for reference, not symlinked by `install.sh`.
 
 ## Install
 
@@ -75,7 +75,7 @@ What it does:
 - Creates `fish/users/$USER.fish` (commit it) and `~/.config/fish/user-fish.fish` from the template if they don't already exist (never overwritten afterward).
 - Applies the `Inferna` GNOME theme once, at the end (only if a GNOME/D-Bus session is detected — safe to run from a plain terminal too, it just skips that step).
 - Links the Ghostty config, makes Ghostty the default terminal and binds Ctrl+Alt+T to it.
-- Symlinks `vscode/settings.json` and `zed/settings.json` in whole (see the Editor Themes note above — back up your current ones first if you haven't merged your own settings into this repo's copies yet).
+- Symlinks `nvim/colors/blue-hellfire.lua` into `~/.config/nvim/colors/`.
 
 Nothing in the dotfiles step needs root, installs a package, or touches a file outside `$HOME`.
 
@@ -83,7 +83,7 @@ Nothing in the dotfiles step needs root, installs a package, or touches a file o
 
 Before the dotfiles, `install.sh` shows a checkbox menu (all checked by default) for which of `scripts/*.sh` to run — toggle numbers, `a`/`n` for all/none, Enter to confirm — then runs the ones you kept checked, no further per-installer prompt (`./install.sh --yes` skips the menu and keeps everything checked). Each script can also be run directly, in which case it asks `[y/N]` on its own (or skips the prompt with `--yes`). They use `sudo dnf` only for packages that are missing.
 
-- **[`scripts/10-essentials.sh`](scripts/10-essentials.sh)** — the tools these dotfiles configure: fish, Ghostty, fastfetch, python3 (runs the logo animation), btop, cava, bat, eza, zoxide, fzf, mangohud, qt6ct, the `adw-gtk3` theme, the GNOME user-theme extension, plus Ghostty, starship and yazi from COPR (`scottames/ghostty`, `atim/starship`, `lihaohong/yazi`). Also downloads FiraCode Nerd Font (the default font for Ghostty, GNOME's monospace setting, qt6ct, VS Code and Zed) and the Bibata-Modern-Ice cursor into `~/.local/share/`, and offers to make Fish your login shell.
+- **[`scripts/10-essentials.sh`](scripts/10-essentials.sh)** — the tools these dotfiles configure: fish, Ghostty, fastfetch, python3 (runs the logo animation), btop, cava, bat, eza, zoxide, fzf, mangohud, qt6ct, emacs, neovim, the `adw-gtk3` theme, the GNOME user-theme extension, plus Ghostty, starship and yazi from COPR (`scottames/ghostty`, `atim/starship`, `lihaohong/yazi`). Also downloads FiraCode Nerd Font (the default font for Ghostty, GNOME's monospace setting, qt6ct, VS Code and Zed) and the Bibata-Modern-Ice cursor into `~/.local/share/`, and offers to make Fish your login shell.
 - **[`scripts/20-dev-tools.sh`](scripts/20-dev-tools.sh)** — pyenv + latest Python 3, SDKMAN (just the `sdk` tool), and nvm + latest Node & npm, all under `$HOME`; plus Terraform (HashiCorp's repo), Ansible (Fedora) and **rootless Docker** (Docker CE repo). The Docker daemon runs as your user through `systemctl --user`, with no root daemon and no `docker` group. The `rootless` CLI context is selected, and `DOCKER_HOST` is set from your next login for tools that ignore contexts (Testcontainers, IDEs). The Python tools are wired into Fish via [`fish/conf.d/inferna-dev-tools.fish`](fish/conf.d/inferna-dev-tools.fish). Uses sudo only to add the two vendor repos and install missing packages. Leaves `~/.bashrc`/`~/.zshrc` alone.
   - `sdk` and `nvm` work in Fish through small bash wrappers. New Fish shells follow `nvm alias default` automatically; `nvm use` only affects the bash subshell, so it can't switch the current Fish session.
 - **[`scripts/30-gnome-extensions.sh`](scripts/30-gnome-extensions.sh)** — installs and enables the extensions whose settings are in `gnome/extensions.dconf`: Blur my Shell and Caffeine (dnf), and Rounded Window Corners Reborn, Space Bar and GameMode (from extensions.gnome.org — Fedora's GameMode package lags behind new GNOME releases, into `~/.local/share/gnome-shell/extensions/`).

@@ -45,3 +45,38 @@
 
 @define-color popover_bg_color #121820;
 @define-color popover_fg_color #e6edf3;
+
+/* Restore subtle borders on inputs and buttons (e.g. SWT/Eclipse where
+ * widget backgrounds are overridden and adw-gtk3-dark's transparent
+ * borders make controls blend into the surface). */
+entry:not(.flat),
+spinbutton:not(.vertical):not(.flat) {
+  border-color: #2b3b52;
+}
+
+entry:not(.flat):focus,
+spinbutton:not(.vertical):not(.flat):focus {
+  border-color: #51a2da;
+  box-shadow: inset 0 0 0 1px rgba(81, 162, 218, 0.45);
+}
+
+entry:not(.flat):disabled,
+spinbutton:not(.vertical):not(.flat):disabled {
+  border-color: rgba(43, 59, 82, 0.5);
+}
+
+button:not(.flat):not(.sidebar-button):not(.link):not(.image-button) {
+  border-color: #2b3b52;
+}
+
+button:not(.flat):not(.sidebar-button):not(.link):not(.image-button):hover {
+  border-color: #3c6eb4;
+}
+
+button:not(.flat):not(.sidebar-button):not(.link):not(.image-button):focus {
+  border-color: #51a2da;
+}
+
+button:not(.flat):not(.sidebar-button):not(.link):not(.image-button):disabled {
+  border-color: rgba(43, 59, 82, 0.5);
+}

@@ -41,8 +41,7 @@ This will symlink the GNOME dotfiles into your home folder:
   - Starship prompt config         -> ~/.config/starship.toml
   - Inferna TUI suite              -> ~/.config/{btop,yazi,cava,bat}/
   - MangoHud & Qt6 Inferna themes  -> ~/.config/{MangoHud,qt6ct,environment.d}/
-  - VS Code settings.json          -> ~/.config/Code/User/settings.json
-  - Zed settings.json & theme      -> ~/.config/zed/{settings.json,themes/}
+  - Neovim colorscheme             -> ~/.config/nvim/colors/blue-hellfire.lua
   - Ghostty config                 -> ~/.config/ghostty/config (+ default terminal, Ctrl+Alt+T)
 
 Anything replaced is backed up to ~/.config/blue-hellfire-backup/.
