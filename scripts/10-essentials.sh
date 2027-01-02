@@ -8,7 +8,7 @@
 set -euo pipefail
 
 packages=(fish fastfetch python3 btop cava bat mangohud qt6ct eza zoxide fzf
-  emacs neovim git ripgrep fd-find gcc make java-latest-openjdk-devel direnv maven
+  emacs neovim git ripgrep fd-find gcc make direnv
   adw-gtk3-theme gnome-shell-extension-user-theme unzip)
 # Not in Fedora's main repos: package -> COPR
 declare -A copr=([starship]=atim/starship [yazi]=lihaohong/yazi [ghostty]=scottames/ghostty)
@@ -22,7 +22,7 @@ if [[ "${1:-}" != "--yes" ]]; then
   cat <<EOF
 Essentials installer — installs whatever is missing:
   - sudo dnf: fish fastfetch python3 btop cava bat mangohud qt6ct eza zoxide fzf,
-    emacs, neovim, TetraVim/hell-emacs deps (git, ripgrep, fd-find, gcc, make, JDK, direnv, maven),
+    emacs, neovim, TetraVim/hell-emacs deps (git, ripgrep, fd-find, gcc, make, direnv; Java via SDKMAN),
     adw-gtk3 theme, GNOME user-theme extension
   - sudo dnf (COPR): ghostty (scottames/ghostty), starship (atim/starship), yazi (lihaohong/yazi)
   - FiraCode Nerd Font       -> ~/.local/share/fonts/  (no sudo, your default font)

@@ -20,7 +20,7 @@ fi
 # path (relative to $here) | one-line label, shown in the checkbox menu below.
 installers=(
   "scripts/10-essentials.sh|Essentials: packages (dnf/COPR), Nerd Font, cursor, Fish as login shell"
-  "scripts/20-dev-tools.sh|Dev tools: pyenv + Python, SDKMAN, nvm + Node, Terraform, Ansible, rootless Docker"
+  "scripts/20-dev-tools.sh|Dev tools: pyenv + Python, SDKMAN + Java, nvm + Node, Terraform, Ansible, rootless Docker"
   "scripts/30-gnome-extensions.sh|GNOME extensions configured in gnome/extensions.dconf"
   "scripts/40-gaming.sh|Gaming: Steam, gamescope, GameMode, MangoHud"
   "scripts/50-ides.sh|IDEs: Eclipse Installer + Spring Tool Suite"

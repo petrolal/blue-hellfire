@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install a dev toolchain and wire it into Fish: pyenv + latest Python, SDKMAN,
+# Install a dev toolchain and wire it into Fish: pyenv + latest Python, SDKMAN + Java,
 # nvm + latest Node & npm (all in $HOME), plus Terraform, Ansible and rootless Docker (dnf).
 #
 #   ./scripts/20-dev-tools.sh          install, asking once before changing anything
@@ -29,7 +29,7 @@ if [[ "${1:-}" != "--yes" ]]; then
   cat <<EOF
 Dev tools installer:
   - pyenv + latest stable Python 3  -> ~/.pyenv/ (set as pyenv global)
-  - SDKMAN (the 'sdk' tool only)    -> ~/.sdkman/
+  - SDKMAN + default Java           -> ~/.sdkman/ (all Java versions managed by SDKMAN)
   - nvm + latest Node & npm         -> ~/.nvm/ (set as nvm default)
   - Terraform                       -> sudo dnf, HashiCorp repo
   - Ansible                         -> sudo dnf, Fedora repo
@@ -84,11 +84,19 @@ python_version="$("$pyenv" install --list | grep -E '^\s*3\.[0-9]+\.[0-9]+$' | t
 "$pyenv" global "$python_version"
 echo "  Python $python_version is the pyenv global"
 
-echo "Installing SDKMAN..."
+echo "Installing SDKMAN + Java..."
 if [[ -d "$sdkman_dir" ]]; then
   echo "  SDKMAN already installed at $sdkman_dir"
 else
   curl -fsSL "https://get.sdkman.io?rcupdate=false" | bash
+fi
+if [[ -d "$sdkman_dir/candidates/java/current" ]]; then
+  echo "  Java already installed via SDKMAN ($(basename "$(readlink -f "$sdkman_dir/candidates/java/current")"))"
+else
+  SDKMAN_DIR="$sdkman_dir" bash -c '
+    source "$SDKMAN_DIR/bin/sdkman-init.sh"
+    sdkman_auto_answer=true sdk install java
+  '
 fi
 
 echo "Installing nvm + latest Node & npm..."
