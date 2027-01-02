@@ -1,6 +1,4 @@
 # Sourced by install.sh.
 
-echo "Installing VS Code and Zed editor configs..."
-place "$here/vscode/settings.json" "$config/Code/User/settings.json"
-place "$here/zed/settings.json" "$config/zed/settings.json"
-place "$here/zed/themes/blue-hellfire.json" "$config/zed/themes/blue-hellfire.json"
+echo "Installing Neovim colorscheme..."
+place "$here/nvim/colors/blue-hellfire.lua" "$config/nvim/colors/blue-hellfire.lua"
