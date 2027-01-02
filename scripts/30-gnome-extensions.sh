@@ -17,13 +17,15 @@ declare -A packaged=(
 )
 # GameMode comes from extensions.gnome.org too: Fedora's package lags behind
 # GNOME releases (20.0 stops at GNOME 50) and the Shell won't load it on newer ones.
-ego=(rounded-window-corners@fxgn space-bar@luchrioh gamemodeshellextension@trsnaqe.com)
+ego=(rounded-window-corners@fxgn space-bar@luchrioh gamemodeshellextension@trsnaqe.com live-lockscreen@nick-redwill)
+# Extra dnf packages required by extensions above (not extensions themselves).
+extra_pkgs=(mpv unzip)
 
 if [[ "${1:-}" != "--yes" ]]; then
   cat <<EOF
 GNOME extensions installer — installs and enables whatever is missing:
-  - sudo dnf: Blur my Shell, Caffeine
-  - extensions.gnome.org -> ~/.local/share/gnome-shell/extensions/: Rounded Window Corners Reborn, Space Bar, GameMode
+  - sudo dnf: Blur my Shell, Caffeine, mpv (for Live Lock Screen)
+  - extensions.gnome.org -> ~/.local/share/gnome-shell/extensions/: Rounded Window Corners Reborn, Space Bar, GameMode, Live Lock Screen
 Newly installed extensions start after you log out and back in.
 EOF
   read -r -p "Install GNOME extensions? [y/N] " answer || answer=""
@@ -33,7 +35,7 @@ fi
 command -v gnome-shell >/dev/null 2>&1 || { echo "gnome-extensions: GNOME Shell isn't installed." >&2; exit 1; }
 
 missing=()
-for pkg in "${!packaged[@]}"; do
+for pkg in "${!packaged[@]}" "${extra_pkgs[@]}"; do
   rpm -q "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
 done
 if ((${#missing[@]})); then

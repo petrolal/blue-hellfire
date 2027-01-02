@@ -37,7 +37,8 @@ set -l inferna_palette \
 set -l inferna_managed (string replace -r ' .*' '' -- $inferna_palette) FZF_DEFAULT_OPTS EZA_COLORS
 set -l inferna_before
 for name in $inferna_managed
-    set -a inferna_before "$$name"
+    set -l val (string join \x1e -- $$name)
+    set -a inferna_before "$val"
 end
 
 for personal in "$inferna_fish_dir/users/$USER.fish" "$HOME/.config/fish/user-fish.fish"
@@ -47,7 +48,8 @@ end
 set -l inferna_user_set
 for i in (seq (count $inferna_managed))
     set -l name $inferna_managed[$i]
-    test "$$name" = "$inferna_before[$i]"; or set -a inferna_user_set $name
+    set -l cur (string join \x1e -- $$name)
+    test "$cur" = "$inferna_before[$i]"; or set -a inferna_user_set $name
 end
 
 function __inferna_on -a name
@@ -110,9 +112,9 @@ if status is-interactive
     # Yazi wrapper: press 'y' to browse files with Kitty image preview and cd on exit
     if command -q yazi; and __inferna_free y
         function y
-            set tmp (mktemp -t "yazi-cwd.XXXXXX")
+            set -l tmp (mktemp -t "yazi-cwd.XXXXXX")
             yazi $argv --cwd-file="$tmp"
-            if set cwd (command cat -- "$tmp"); and [ -n "$cwd" ]; and [ "$cwd" != "$PWD" ]
+            if set -l cwd (command cat -- "$tmp"); and [ -n "$cwd" ]; and [ "$cwd" != "$PWD" ]
                 builtin cd -- "$cwd"
             end
             rm -f -- "$tmp"

@@ -2,8 +2,9 @@
 # Install blue-hellfire ("Fedora Blue Hellfire" GNOME rice on Fedora)
 # Anything replaced is copied to ~/.config/blue-hellfire-backup/<time>-<id>/ first.
 #
-#   ./install.sh          pick optional installers with checkboxes, then confirm once
-#   ./install.sh --yes    install everything without asking
+#   ./install.sh                  pick optional installers with checkboxes, then confirm once
+#   ./install.sh --yes            install everything without asking
+#   ./install.sh --dotfiles-only  symlink dotfiles only (skip optional installers)
 #
 # Each dotfiles step lives in install/<name>.sh; optional installers in scripts/.
 set -euo pipefail
@@ -48,7 +49,24 @@ Anything replaced is backed up to ~/.config/blue-hellfire-backup/.
 EOF
 }
 
-if [[ "${1:-}" != "--yes" ]]; then
+mode="interactive"
+case "${1:-}" in
+  "") ;;
+  --yes) mode="yes" ;;
+  --dotfiles-only) mode="dotfiles" ;;
+  -h|--help)
+    echo "Usage: $(basename "$0") [--yes | --dotfiles-only]"
+    exit 0
+    ;;
+  *)
+    echo "Unknown option: $1 (try --yes or --dotfiles-only)" >&2
+    exit 1
+    ;;
+esac
+
+if [[ "$mode" == "dotfiles" ]]; then
+  for i in "${!selected[@]}"; do selected[$i]=0; done
+elif [[ "$mode" == "interactive" ]]; then
   print_dotfiles_summary
   echo "Optional installers (scripts/*.sh) — pick what to also install, each asking for sudo where it needs it:"
   while true; do
@@ -86,16 +104,21 @@ for i in "${!installers[@]}"; do
 done
 echo
 
-mkdir -p "$config/blue-hellfire-backup"
-backup="$(mktemp -d "$config/blue-hellfire-backup/$(date +%Y%m%d-%H%M%S)-XXXX")"
+backup="$config/blue-hellfire-backup/$(date +%Y%m%d-%H%M%S)-$$"
+backed_up=0
 
 source "$here/install/lib.sh"
 for step in fastfetch gnome shell tui editors terminal; do
   source "$here/install/$step.sh"
 done
 
-cat <<EOF
+if ((backed_up)); then
+  cat <<EOF
 
 Done. Backups of anything replaced are in:
   $backup
 EOF
+else
+  echo
+  echo "Done. No existing files needed backup."
+fi

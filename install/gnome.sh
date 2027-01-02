@@ -16,6 +16,21 @@ if [[ -d "$here/assets/wallpapers" ]]; then
   done
 fi
 
+if [[ -d "$here/assets/lockscreen" ]]; then
+  for vid in "$here/assets/lockscreen"/*; do
+    [[ -f "$vid" ]] || continue
+    place "$vid" "$HOME/.local/share/backgrounds/inferna/$(basename "$vid")"
+  done
+fi
+
+default_lock_video="$HOME/.local/share/backgrounds/inferna/epic-sax-guy.mkv"
+if [[ -f "$default_lock_video" && -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]] && command -v dconf >/dev/null 2>&1; then
+  current_lock_video="$(dconf read /org/gnome/shell/extensions/live-lockscreen/background-video-path 2>/dev/null | sed "s/^'//;s/'$//")"
+  if [[ -z "$current_lock_video" || ! -e "$current_lock_video" ]]; then
+    dconf write /org/gnome/shell/extensions/live-lockscreen/background-video-path "'$default_lock_video'"
+  fi
+fi
+
 if [[ -d "$here/gnome/themes" ]]; then
   for theme_dir in "$here/gnome/themes"/*/; do
     [[ -d "$theme_dir" ]] || continue

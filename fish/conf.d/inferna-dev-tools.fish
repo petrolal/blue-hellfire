@@ -4,7 +4,7 @@
 set -gx PYENV_ROOT "$HOME/.pyenv"
 if test -d "$PYENV_ROOT/bin"
     fish_add_path --path --prepend "$PYENV_ROOT/bin"
-    pyenv init - fish | source
+    status is-interactive; and pyenv init - fish | source
 end
 
 # SDKMAN and nvm are bash functions, so these wrappers run them through bash.
@@ -40,7 +40,7 @@ if test -d "$NVM_DIR/versions/node"
     set pick (printf '%s\n' $pick | sort -V | tail -1)
     test -n "$pick"; and fish_add_path --path --prepend "$NVM_DIR/versions/node/$pick/bin"
 end
-if test -s "$NVM_DIR/nvm.sh"; and not functions -q nvm
+if test -s "$NVM_DIR/nvm.sh"; and status is-interactive; and not functions -q nvm
     function nvm --description 'nvm (via bash)'
         bash -c 'source "$NVM_DIR/nvm.sh"; nvm "$@"' nvm $argv
     end

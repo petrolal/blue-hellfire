@@ -19,6 +19,7 @@ keeps going until a key is pressed.
 import argparse
 import base64
 import glob
+import hashlib
 import os
 import select
 import shutil
@@ -56,7 +57,8 @@ if not paths or rows < 4:
 
 # ---- frames: load, scale to `rows` cells tall (2 pixels per cell), find transparency ----
 def load_ppm(path):
-    data = open(path, "rb").read()
+    with open(path, "rb") as f:
+        data = f.read()
     # "P6 W H MAX" then exactly one whitespace byte, then raw pixels (which may
     # themselves start with whitespace-valued bytes, so don't split() them).
     head, pos = [], 0
@@ -105,16 +107,19 @@ sw, sh, first = load_ppm(paths[0])
 bg = tuple(first[0:3])  # the sheet's background color, top-left pixel
 h_px = rows * 2
 w_px = max(1, round(sw * h_px / sh))
-frames = []
-for p in paths:
-    fw, fh, data = load_ppm(p)
-    pix = enhance(scale(data, fw, fh, w_px, h_px))
-    frames.append([None if max(abs(v - c) for v, c in zip(px, bg)) <= 34 else px for px in pix])
-
 cols = w_px  # one half-block cell is a square pair of pixels
 pad = " " * a.gap
 kitty = (os.environ.get("TERM_PROGRAM") in ("ghostty", "WezTerm")
          or os.environ.get("TERM") == "xterm-kitty" or "KITTY_WINDOW_ID" in os.environ)
+
+
+def load_frames():
+    res = []
+    for p in paths:
+        fw, fh, data = load_ppm(p)
+        pix = enhance(scale(data, fw, fh, w_px, h_px))
+        res.append([None if max(abs(v - c) for v, c in zip(px, bg)) <= 34 else px for px in pix])
+    return res
 
 
 def side_by_side(logo_lines):
@@ -129,41 +134,75 @@ def side_by_side(logo_lines):
 if kitty:
     up = 8  # nearest-neighbour upscale so the terminal's own scaling keeps hard pixel edges
     gap_ms = round(1000 / a.fps)
-    img_id = (os.getpid() & 0x7FFF) + 100
+    img_id = 4242
 
-    def rgba(frame):
-        rows_b = []
-        for y in range(h_px):
-            line = b"".join((bytes((*px, 255)) if px else b"\0\0\0\0") * up
-                            for px in frame[y * w_px:(y + 1) * w_px])
-            rows_b.extend([line] * up)
-        return zlib.compress(b"".join(rows_b))
+    sig_parts = [f"{rows}:{a.fps}:{w_px}x{h_px}"]
+    for p in paths:
+        st = os.stat(p)
+        sig_parts.append(f"{os.path.basename(p)}:{st.st_mtime_ns}:{st.st_size}")
+    cache_key = hashlib.sha256("|".join(sig_parts).encode()).hexdigest()[:16]
+    cache_dir = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "hellfire-fetch")
+    cache_file = os.path.join(cache_dir, f"kitty-{cache_key}.txt")
 
-    def chunks(header, payload):
-        b64 = base64.standard_b64encode(payload)
-        parts = [b64[i:i + 4096] for i in range(0, len(b64), 4096)]
-        s = []
-        for i, part in enumerate(parts):
-            more = 1 if i < len(parts) - 1 else 0
-            s.append(("\x1b_G%s,m=%d;" % (header, more) if i == 0 else "\x1b_Gm=%d;" % more)
-                     + part.decode() + "\x1b\\")
-        return "".join(s)
+    payload = None
+    try:
+        with open(cache_file, "r", encoding="utf-8") as f:
+            payload = f.read()
+    except OSError:
+        pass
 
-    W, H = w_px * up, h_px * up
-    buf = [side_by_side(None), "\x1b[%dA\r" % rows, "\x1b[?2026h"]
-    for k, frame in enumerate(frames):
-        z = rgba(frame)
-        if k == 0:
-            buf.append(chunks("a=T,f=32,o=z,s=%d,v=%d,c=%d,r=%d,i=%d,p=1,q=2,C=1" % (W, H, cols, rows, img_id), z))
-            buf.append("\x1b_Ga=a,i=%d,r=1,z=%d,q=2\x1b\\" % (img_id, gap_ms))
-        else:
-            buf.append(chunks("a=f,f=32,o=z,s=%d,v=%d,i=%d,z=%d,X=1,q=2" % (W, H, img_id, gap_ms), z))
-    # Start the terminal's native infinite loop (s=3 running, v=1 loop forever)
-    buf.append("\x1b_Ga=a,i=%d,s=3,v=1,q=2\x1b\\" % img_id)
-    buf.append("\x1b[?2026l\x1b[%dB\r" % rows)
-    out.write("".join(buf))
+    if payload is None:
+        frames = load_frames()
+
+        def rgba(frame):
+            rows_b = []
+            for y in range(h_px):
+                line = b"".join((bytes((*px, 255)) if px else b"\0\0\0\0") * up
+                                for px in frame[y * w_px:(y + 1) * w_px])
+                rows_b.extend([line] * up)
+            return zlib.compress(b"".join(rows_b))
+
+        def chunks(header, data_b):
+            b64 = base64.standard_b64encode(data_b)
+            parts = [b64[i:i + 4096] for i in range(0, len(b64), 4096)]
+            s = []
+            for i, part in enumerate(parts):
+                more = 1 if i < len(parts) - 1 else 0
+                s.append(("\x1b_G%s,m=%d;" % (header, more) if i == 0 else "\x1b_Gm=%d;" % more)
+                         + part.decode() + "\x1b\\")
+            return "".join(s)
+
+        W, H = w_px * up, h_px * up
+        parts = [
+            "\x1b[?2026h",
+            "\x1b_Ga=d,d=i,i=%d,q=2\x1b\\" % img_id,
+        ]
+        for k, frame in enumerate(frames):
+            z = rgba(frame)
+            if k == 0:
+                parts.append(chunks("a=T,f=32,o=z,s=%d,v=%d,c=%d,r=%d,i=%d,p=1,q=2,C=1" % (W, H, cols, rows, img_id), z))
+                parts.append("\x1b_Ga=a,i=%d,r=1,z=%d,q=2\x1b\\" % (img_id, gap_ms))
+            else:
+                parts.append(chunks("a=f,f=32,o=z,s=%d,v=%d,i=%d,z=%d,X=1,q=2" % (W, H, img_id, gap_ms), z))
+        # Start the terminal's native infinite loop (s=3 running, v=1 loop forever)
+        parts.append("\x1b_Ga=a,i=%d,s=3,v=1,q=2\x1b\\" % img_id)
+        parts.append("\x1b[?2026l")
+        payload = "".join(parts)
+        try:
+            os.makedirs(cache_dir, exist_ok=True)
+            tmp_cache = f"{cache_file}.{os.getpid()}.tmp"
+            with open(tmp_cache, "w", encoding="utf-8") as f:
+                f.write(payload)
+            os.replace(tmp_cache, cache_file)
+        except OSError:
+            pass
+
+    out.write(side_by_side(None) + ("\x1b[%dA\r" % rows) + payload + ("\x1b[%dB\r" % rows))
     out.flush()
     sys.exit(0)
+
+
+frames = load_frames()
 
 
 # ---- text mode (Ptyxis): half-block frames, redrawn in place by this process ----
