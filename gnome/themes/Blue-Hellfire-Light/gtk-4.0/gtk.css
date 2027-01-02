@@ -1,0 +1,85 @@
+/* ============================================================================
+ * Blue-Hellfire-Light — GTK4 / Libadwaita Theme Overrides
+ * ============================================================================
+ * Symlinked to ~/.config/gtk-4.0/gtk.css by `blue-hellfire-theme Blue-Hellfire-Light`.
+ * Close and reopen GTK4 apps (Nautilus, GNOME Console, Settings) to see changes.
+ *
+ * "Fedora Blue Hellfire Light" palette:
+ *   Glacial / frosted slate   : #f0f4f8 / #ffffff / #e4ecf4 / #d6e2ee
+ *   Fedora blue accent        : #3c6eb4  (bright: #51a2da)
+ *   Text                      : #0d1117  (muted: #4b5e77)
+ */
+
+/* Modern Libadwaita CSS custom properties (GNOME 47+ / Libadwaita 1.6+) */
+:root {
+  --accent-bg-color: #3c6eb4;
+  --accent-fg-color: #ffffff;
+  --accent-color: #2b5c9e;
+
+  --destructive-bg-color: #db3279;
+  --destructive-fg-color: #ffffff;
+  --destructive-color: #c22568;
+
+  --success-bg-color: #268c29;
+  --success-color: #268c29;
+  --warning-bg-color: #d9820f;
+  --warning-color: #0e86c8;
+  --error-bg-color: #db3279;
+  --error-color: #c22568;
+
+  --window-bg-color: #f0f4f8;
+  --window-fg-color: #0d1117;
+
+  --view-bg-color: #ffffff;
+  --view-fg-color: #0d1117;
+
+  --headerbar-bg-color: #e4ecf4;
+  --headerbar-fg-color: #0d1117;
+  --headerbar-border-color: rgba(60, 110, 180, 0.24);
+  --headerbar-backdrop-color: #f0f4f8;
+
+  --sidebar-bg-color: #e8eff6;
+  --sidebar-fg-color: #0d1117;
+  --sidebar-backdrop-color: #f0f4f8;
+  --sidebar-border-color: rgba(60, 110, 180, 0.16);
+
+  --secondary-sidebar-bg-color: #e8eff6;
+  --secondary-sidebar-fg-color: #0d1117;
+
+  --card-bg-color: #ffffff;
+  --card-fg-color: #0d1117;
+
+  --dialog-bg-color: #ffffff;
+  --dialog-fg-color: #0d1117;
+
+  --popover-bg-color: #ffffff;
+  --popover-fg-color: #0d1117;
+
+  --thumbnail-bg-color: #ffffff;
+  --thumbnail-fg-color: #0d1117;
+}
+
+/* Legacy @define-color mirrors for older GTK4 apps */
+@define-color accent_bg_color #3c6eb4;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #2b5c9e;
+@define-color destructive_bg_color #db3279;
+@define-color destructive_fg_color #ffffff;
+@define-color destructive_color #c22568;
+@define-color warning_color #0e86c8;
+@define-color success_color #268c29;
+@define-color window_bg_color #f0f4f8;
+@define-color window_fg_color #0d1117;
+@define-color view_bg_color #ffffff;
+@define-color view_fg_color #0d1117;
+@define-color headerbar_bg_color #e4ecf4;
+@define-color headerbar_fg_color #0d1117;
+@define-color headerbar_backdrop_color #f0f4f8;
+@define-color sidebar_bg_color #e8eff6;
+@define-color sidebar_fg_color #0d1117;
+@define-color card_bg_color #ffffff;
+@define-color card_fg_color #0d1117;
+@define-color dialog_bg_color #ffffff;
+@define-color dialog_fg_color #0d1117;
+@define-color popover_bg_color #ffffff;
+@define-color popover_fg_color #0d1117;

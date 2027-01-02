@@ -32,16 +32,16 @@ print_dotfiles_summary() {
   cat <<EOF
 This will symlink the GNOME dotfiles into your home folder:
   - fastfetch config & branding    -> ~/.config/fastfetch/ (+ hellfire-fetch -> ~/.local/bin/)
-  - GNOME themes (Inferna, etc.)   -> ~/.themes/
+  - GNOME themes (Blue-Hellfire, etc.)   -> ~/.themes/
   - GTK4 / GTK3 CSS overrides      -> ~/.config/gtk-{4,3}.0/gtk.css
-  - Default wallpapers             -> ~/.local/share/backgrounds/inferna/
-  - Theme & extension helpers      -> ~/.local/bin/inferna-{theme,extensions}
+  - Default wallpapers             -> ~/.local/share/backgrounds/blue-hellfire/
+  - Theme & extension helpers      -> ~/.local/bin/blue-hellfire-{theme,extensions}
   - Fish base config               -> ~/.config/fish/config.fish
-  - Fish conf.d snippets           -> ~/.config/fish/conf.d/inferna-*.fish
+  - Fish conf.d snippets           -> ~/.config/fish/conf.d/blue-hellfire-*.fish
   - Fish personal files (if missing) -> fish/users/$USER.fish, ~/.config/fish/user-fish.fish
   - Starship prompt config         -> ~/.config/starship.toml
-  - Inferna TUI suite              -> ~/.config/{btop,yazi,cava,bat}/
-  - MangoHud & Qt6 Inferna themes  -> ~/.config/{MangoHud,qt6ct,environment.d}/
+  - Blue-Hellfire TUI suite              -> ~/.config/{btop,yazi,cava,bat}/
+  - MangoHud & Qt6 Blue-Hellfire themes  -> ~/.config/{MangoHud,qt6ct,environment.d}/
   - Neovim colorscheme             -> ~/.config/nvim/colors/blue-hellfire.lua
   - Ghostty config                 -> ~/.config/ghostty/config (+ default terminal, Ctrl+Alt+T)
 

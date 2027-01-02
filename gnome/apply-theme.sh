@@ -2,9 +2,10 @@
 # Apply, live-reload, list, or reset GNOME themes from gnome/themes/.
 #
 # Usage:
-#   inferna-theme <ThemeName>   Apply a theme (symlinks GTK CSS + reloads Shell CSS)
-#   inferna-theme --list        List available themes in gnome/themes/
-#   inferna-theme --reset       Revert to stock GNOME Adwaita defaults
+#   blue-hellfire-theme <ThemeName>   Apply a theme (symlinks GTK CSS + reloads Shell CSS)
+#   blue-hellfire-theme --toggle      Toggle between Blue-Hellfire (dark) and Blue-Hellfire-Light (light)
+#   blue-hellfire-theme --list        List available themes in gnome/themes/
+#   blue-hellfire-theme --reset       Revert to stock GNOME Adwaita defaults
 set -euo pipefail
 
 script_path="$(readlink -f "${BASH_SOURCE[0]}")"
@@ -18,6 +19,7 @@ usage() {
   cat <<EOF
 Usage:
   $(basename "$0") <ThemeName>   Apply or live-reload a GNOME theme
+  $(basename "$0") --toggle      Toggle between Blue-Hellfire (dark) and Blue-Hellfire-Light (light)
   $(basename "$0") --list        List themes available in $themes_src
   $(basename "$0") --reset       Remove custom CSS overrides and reset GSettings to defaults
 EOF
@@ -127,12 +129,20 @@ apply_theme() {
       gsettings set org.gnome.desktop.background picture-uri-dark "$uri" 2>/dev/null || true
       gsettings set org.gnome.desktop.screensaver picture-uri "$uri" 2>/dev/null || true
     elif [[ -f "$repo_root/assets/wallpapers/blue-hellfire.jpeg" ]]; then
-      local default_wp="$HOME/.local/share/backgrounds/inferna/blue-hellfire.jpeg"
-      [[ -e "$default_wp" ]] || default_wp="$repo_root/assets/wallpapers/blue-hellfire.jpeg"
-      local uri="file://$(readlink -f "$default_wp")"
-      gsettings set org.gnome.desktop.background picture-uri "$uri" 2>/dev/null || true
-      gsettings set org.gnome.desktop.background picture-uri-dark "$uri" 2>/dev/null || true
-      gsettings set org.gnome.desktop.screensaver picture-uri "$uri" 2>/dev/null || true
+      local default_wp_dark="$HOME/.local/share/backgrounds/blue-hellfire/blue-hellfire.jpeg"
+      [[ -e "$default_wp_dark" ]] || default_wp_dark="$repo_root/assets/wallpapers/blue-hellfire.jpeg"
+      local default_wp_light="$HOME/.local/share/backgrounds/blue-hellfire/blue-hellfire-light.jpeg"
+      [[ -e "$default_wp_light" ]] || default_wp_light="$repo_root/assets/wallpapers/blue-hellfire-light.jpeg"
+      [[ -e "$default_wp_light" ]] || default_wp_light="$default_wp_dark"
+
+      local uri_dark="file://$(readlink -f "$default_wp_dark")"
+      local uri_light="file://$(readlink -f "$default_wp_light")"
+      local uri_lock="$uri_dark"
+      [[ "${COLOR_SCHEME:-}" == "prefer-light" ]] && uri_lock="$uri_light"
+
+      gsettings set org.gnome.desktop.background picture-uri "$uri_light" 2>/dev/null || true
+      gsettings set org.gnome.desktop.background picture-uri-dark "$uri_dark" 2>/dev/null || true
+      gsettings set org.gnome.desktop.screensaver picture-uri "$uri_lock" 2>/dev/null || true
     else
       gsettings reset org.gnome.desktop.background picture-uri 2>/dev/null || true
       gsettings reset org.gnome.desktop.background picture-uri-dark 2>/dev/null || true
@@ -159,9 +169,28 @@ apply_theme() {
   echo "Reopen GTK apps to pick up gtk.css changes."
 }
 
+toggle_theme() {
+  local current_theme=""
+  if command -v dconf >/dev/null 2>&1; then
+    current_theme="$(dconf read /org/gnome/shell/extensions/user-theme/name 2>/dev/null | sed "s/^'//;s/'$//")"
+  fi
+  if [[ "$current_theme" == "Blue-Hellfire-Light" ]]; then
+    apply_theme "Blue-Hellfire"
+  elif [[ "$current_theme" == "Blue-Hellfire" ]]; then
+    apply_theme "Blue-Hellfire-Light"
+  elif has_session && [[ "$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null)" == "'prefer-light'" ]]; then
+    apply_theme "Blue-Hellfire"
+  else
+    apply_theme "Blue-Hellfire-Light"
+  fi
+}
+
 case "${1:-}" in
   ""|-h|--help)
     usage
+    ;;
+  --toggle|-t)
+    toggle_theme
     ;;
   --list|-l)
     list_themes

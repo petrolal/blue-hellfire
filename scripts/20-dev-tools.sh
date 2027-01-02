@@ -10,7 +10,7 @@ repo="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 pyenv_root="$HOME/.pyenv"
 sdkman_dir="$HOME/.sdkman"
 nvm_dir="$HOME/.nvm"
-fish_file="$HOME/.config/fish/conf.d/inferna-dev-tools.fish"
+fish_file="$HOME/.config/fish/conf.d/blue-hellfire-dev-tools.fish"
 docker_env="$HOME/.config/environment.d/61-blue-hellfire-docker.conf"
 
 # pyenv's suggested Fedora build environment, plus zip/unzip for SDKMAN.
@@ -35,7 +35,7 @@ Dev tools installer:
   - Ansible                         -> sudo dnf, Fedora repo
   - Docker, rootless                -> sudo dnf, Docker CE repo; the daemon runs as you
                                        (no root daemon, no docker group)
-  - Fish integration                -> ~/.config/fish/conf.d/inferna-dev-tools.fish
+  - Fish integration                -> ~/.config/fish/conf.d/blue-hellfire-dev-tools.fish
 
 Uses sudo only to add the two vendor repos and install missing packages.
 EOF
@@ -135,7 +135,7 @@ echo "  $(docker --version 2>/dev/null || echo 'docker not found'), $(terraform 
 echo "Linking Fish integration..."
 mkdir -p "$(dirname "$fish_file")"
 [[ -e "$fish_file" && ! -L "$fish_file" ]] && mv "$fish_file" "$fish_file.bak"
-ln -sfn "$repo/fish/conf.d/inferna-dev-tools.fish" "$fish_file"
+ln -sfn "$repo/fish/conf.d/blue-hellfire-dev-tools.fish" "$fish_file"
 echo "  linked $fish_file"
 
 echo "Dev tools ready. Open a new Fish shell to pick them up."

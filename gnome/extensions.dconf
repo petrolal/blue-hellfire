@@ -43,7 +43,7 @@ show-icon-only-when-active=true
 show-launch-notification=true
 
 [live-lockscreen]
-background-video-path='/home/petrolal/.local/share/backgrounds/inferna/epic-sax-guy.mkv'
+background-video-path='/home/petrolal/.local/share/backgrounds/blue-hellfire/epic-sax-guy.mkv'
 
 [rounded-window-corners-reborn]
 settings-version=uint32 9

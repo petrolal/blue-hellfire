@@ -1,4 +1,4 @@
-# Inferna cava configuration — "Fedora Blue Hellfire" vertical gradient over PipeWire
+# Blue-Hellfire cava configuration — "Fedora Blue Hellfire" vertical gradient over PipeWire
 [general]
 framerate = 60
 bars = 0

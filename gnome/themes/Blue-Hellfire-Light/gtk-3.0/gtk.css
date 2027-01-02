@@ -1,0 +1,78 @@
+/* ============================================================================
+ * Blue-Hellfire-Light — GTK3 Theme Overrides (pairs with adw-gtk3)
+ * ============================================================================
+ * Symlinked to ~/.config/gtk-3.0/gtk.css by `blue-hellfire-theme Blue-Hellfire-Light`.
+ * Close and reopen GTK3 apps to see changes.
+ *
+ * "Fedora Blue Hellfire Light" palette:
+ *   Glacial / frosted slate   : #f0f4f8 / #ffffff / #e4ecf4 / #d6e2ee
+ *   Fedora blue accent        : #3c6eb4  (bright: #51a2da)
+ *   Text                      : #0d1117
+ */
+
+@define-color accent_bg_color #3c6eb4;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #2b5c9e;
+
+@define-color destructive_bg_color #db3279;
+@define-color destructive_fg_color #ffffff;
+@define-color destructive_color #c22568;
+
+@define-color warning_color #0e86c8;
+@define-color success_color #268c29;
+
+@define-color window_bg_color #f0f4f8;
+@define-color window_fg_color #0d1117;
+
+@define-color view_bg_color #ffffff;
+@define-color view_fg_color #0d1117;
+
+@define-color headerbar_bg_color #e4ecf4;
+@define-color headerbar_fg_color #0d1117;
+@define-color headerbar_border_color rgba(60, 110, 180, 0.24);
+@define-color headerbar_backdrop_color #f0f4f8;
+
+@define-color sidebar_bg_color #e8eff6;
+@define-color sidebar_fg_color #0d1117;
+@define-color sidebar_backdrop_color #f0f4f8;
+
+@define-color card_bg_color #ffffff;
+@define-color card_fg_color #0d1117;
+
+@define-color dialog_bg_color #ffffff;
+@define-color dialog_fg_color #0d1117;
+
+@define-color popover_bg_color #ffffff;
+@define-color popover_fg_color #0d1117;
+
+entry:not(.flat),
+spinbutton:not(.vertical):not(.flat) {
+  border-color: #c2d1e0;
+}
+
+entry:not(.flat):focus,
+spinbutton:not(.vertical):not(.flat):focus {
+  border-color: #3c6eb4;
+  box-shadow: inset 0 0 0 1px rgba(60, 110, 180, 0.35);
+}
+
+entry:not(.flat):disabled,
+spinbutton:not(.vertical):not(.flat):disabled {
+  border-color: rgba(194, 209, 224, 0.5);
+}
+
+button:not(.flat):not(.sidebar-button):not(.link):not(.image-button) {
+  border-color: #c2d1e0;
+}
+
+button:not(.flat):not(.sidebar-button):not(.link):not(.image-button):hover {
+  border-color: #3c6eb4;
+}
+
+button:not(.flat):not(.sidebar-button):not(.link):not(.image-button):focus {
+  border-color: #51a2da;
+}
+
+button:not(.flat):not(.sidebar-button):not(.link):not(.image-button):disabled {
+  border-color: rgba(194, 209, 224, 0.5);
+}

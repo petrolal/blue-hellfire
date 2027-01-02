@@ -2,9 +2,9 @@
 # Save or restore GNOME Shell extension settings (dconf) in gnome/extensions.dconf.
 #
 # Usage:
-#   inferna-extensions save   Dump /org/gnome/shell/extensions/ into gnome/extensions.dconf
-#   inferna-extensions load   Restore gnome/extensions.dconf into dconf
-#   inferna-extensions enable <uuid>...   Add extensions to GNOME's enabled list
+#   blue-hellfire-extensions save   Dump /org/gnome/shell/extensions/ into gnome/extensions.dconf
+#   blue-hellfire-extensions load   Restore gnome/extensions.dconf into dconf
+#   blue-hellfire-extensions enable <uuid>...   Add extensions to GNOME's enabled list
 set -euo pipefail
 
 script_path="$(readlink -f "${BASH_SOURCE[0]}")"
@@ -33,7 +33,7 @@ require_dconf() {
 
 save_extensions() {
   require_dconf
-  # Exclude [user-theme] since inferna-theme manages the active Shell theme.
+  # Exclude [user-theme] since blue-hellfire-theme manages the active Shell theme.
   dconf dump /org/gnome/shell/extensions/ | awk '
     /^\[user-theme\]$/ { skip = 1; next }
     /^\[/              { skip = 0 }

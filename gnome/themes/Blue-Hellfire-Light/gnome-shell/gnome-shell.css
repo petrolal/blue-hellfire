@@ -1,0 +1,150 @@
+/* ============================================================================
+ * Blue-Hellfire-Light — GNOME Shell Theme (User Themes extension)
+ * ============================================================================
+ * "Fedora Blue Hellfire Light" palette (see assets/wallpapers/blue-hellfire-light.jpeg):
+ *   Glacial / frosted slate   : #f0f4f8 / #ffffff / #e4ecf4 / #d6e2ee
+ *   Fedora blue accent        : #3c6eb4 (bright: #51a2da)
+ *   Text                      : #0d1117 (muted: #4b5e77)
+ *
+ * Tips:
+ *   - After editing this file, run `blue-hellfire-theme Blue-Hellfire-Light` to live-reload CSS.
+ *   - GNOME Shell StTheme uses static CSS (no :root / var() custom properties).
+ */
+@import url("resource:///org/gnome/shell/theme/gnome-shell-light.css");
+
+/* --- Top Bar (#panel) ---------------------------------------------------- */
+#panel {
+  background-color: rgba(240, 244, 248, 0.88);
+  border-bottom: 1px solid rgba(60, 110, 180, 0.24);
+  color: #0d1117;
+  font-weight: 600;
+}
+
+#panel.overview,
+#panel.unlock-screen,
+#panel.login-screen {
+  background-color: transparent;
+  border-bottom-color: transparent;
+  color: #e6edf3;
+}
+
+#panel .panel-button {
+  color: #0d1117;
+  border-radius: 99px;
+}
+
+#panel.overview .panel-button,
+#panel.unlock-screen .panel-button,
+#panel.login-screen .panel-button {
+  color: #e6edf3;
+}
+
+#panel .panel-button:hover {
+  background-color: rgba(60, 110, 180, 0.16);
+  color: #0d1117;
+}
+
+#panel .panel-button:active,
+#panel .panel-button:overview,
+#panel .panel-button:focus,
+#panel .panel-button:checked {
+  background-color: rgba(60, 110, 180, 0.26);
+  color: #0d1117;
+}
+
+/* --- Popups, Quick Settings & Calendar ---------------------------------- */
+.popup-menu-content,
+.candidate-popup-content {
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(60, 110, 180, 0.26);
+  border-radius: 16px;
+  color: #0d1117;
+}
+
+.popup-menu-item:hover,
+.popup-menu-item:focus,
+.popup-menu-item:selected {
+  background-color: rgba(60, 110, 180, 0.16);
+  color: #0d1117;
+}
+
+.quick-toggle {
+  background-color: #e4ecf4;
+  color: #0d1117;
+}
+
+.quick-toggle:hover {
+  background-color: #d6e2ee;
+}
+
+.quick-toggle:checked {
+  background-color: #3c6eb4;
+  color: #ffffff;
+}
+
+.quick-toggle:checked:hover {
+  background-color: #db3279;
+  color: #ffffff;
+}
+
+/* --- Notifications & Calendar Messages ---------------------------------- */
+.notification-banner,
+.message {
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(60, 110, 180, 0.26);
+  border-radius: 14px;
+  color: #0d1117;
+}
+
+.message:hover,
+.message:focus {
+  background-color: #e4ecf4;
+}
+
+/* --- Overview, Dash & Search -------------------------------------------- */
+.dash-background {
+  background-color: rgba(240, 244, 248, 0.90);
+  border: 1px solid rgba(60, 110, 180, 0.28);
+  border-radius: 20px;
+}
+
+.app-well-app-running-dot {
+  background-color: #3c6eb4;
+}
+
+.search-entry {
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(60, 110, 180, 0.34);
+  border-radius: 99px;
+  color: #0d1117;
+}
+
+.search-entry:focus {
+  border-color: #3c6eb4;
+  box-shadow: inset 0 0 0 1px #51a2da;
+}
+
+.workspace-thumbnail-indicator {
+  border-color: #3c6eb4;
+  border-radius: 8px;
+}
+
+/* --- OSD (Volume / Brightness) & Window Switcher ------------------------ */
+.osd-window,
+.switcher-list {
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(60, 110, 180, 0.28);
+  border-radius: 16px;
+  color: #0d1117;
+}
+
+.level {
+  -barlevel-background-color: rgba(13, 17, 23, 0.14);
+  -barlevel-active-background-color: #3c6eb4;
+  -barlevel-overdrive-color: #db3279;
+}
+
+.switcher-list .item-box:selected {
+  background-color: rgba(60, 110, 180, 0.22);
+  border-radius: 12px;
+}

@@ -8,7 +8,7 @@ place "$here/ghostty/xdg-terminals.list" "$config/xdg-terminals.list"
 if command -v dconf >/dev/null 2>&1 && [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
   # Bind Ctrl+Alt+T to a new Ghostty window (preserving any other custom shortcuts).
   term_cmd="ghostty"
-  term_kb="/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/inferna-terminal/"
+  term_kb="/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/blue-hellfire-terminal/"
   dconf write "${term_kb}name" "'Terminal'" 2>/dev/null || true
   dconf write "${term_kb}command" "'$term_cmd'" 2>/dev/null || true
   dconf write "${term_kb}binding" "'<Control><Alt>t'" 2>/dev/null || true

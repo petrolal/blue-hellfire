@@ -1,4 +1,4 @@
--- Inferna "Fedora Blue Hellfire" colorscheme for Neovim.
+-- Blue-Hellfire "Fedora Blue Hellfire" colorscheme for Neovim.
 -- A plain colors/*.lua file, no plugin required: copy or symlink it into
 -- your own nvim config's colors/ directory, then `:colorscheme blue-hellfire`.
 

@@ -1,5 +1,5 @@
 /* ============================================================================
- * Inferna — GNOME Shell Theme (User Themes extension)
+ * Blue-Hellfire — GNOME Shell Theme (User Themes extension)
  * ============================================================================
  * "Fedora Blue Hellfire" palette (see assets/wallpapers/blue-hellfire.jpeg):
  *   Obsidian / volcanic stone : #0d1117 / #121820 / #1a2330 / #222f42
@@ -8,7 +8,7 @@
  *   Text                      : #e6edf3 (muted: #9baec8)
  *
  * Tips:
- *   - After editing this file, run `inferna-theme Inferna` to live-reload CSS.
+ *   - After editing this file, run `blue-hellfire-theme Blue-Hellfire` to live-reload CSS.
  *   - Press Alt+F2 -> `lg` (Looking Glass) to inspect live Shell CSS classes.
  *   - GNOME Shell StTheme uses static CSS (no :root / var() custom properties).
  *

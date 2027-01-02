@@ -71,5 +71,5 @@ done
 if [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
   "$repo/gnome/extensions-dconf.sh" enable "${packaged[@]}" "${ego[@]}"
 else
-  echo "No GNOME session detected; run 'inferna-extensions enable ${packaged[*]} ${ego[*]}' from GNOME." >&2
+  echo "No GNOME session detected; run 'blue-hellfire-extensions enable ${packaged[*]} ${ego[*]}' from GNOME." >&2
 fi

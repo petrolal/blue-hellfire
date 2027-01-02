@@ -64,7 +64,7 @@
     {
       "type": "command",
       "key": "{#38;2;235;116;52}┃ {#38;2;81;162;218}󰈺  {#1;38;2;88;196;255}Shell {#}",
-      "text": "if [ -n \"$INFERNA_SHELL\" ]; then printf '%s' \"$INFERNA_SHELL\"; else fish --version | sed 's/, version / /'; fi"
+      "text": "if [ -n \"$BLUE_HELLFIRE_SHELL\" ]; then printf '%s' \"$BLUE_HELLFIRE_SHELL\"; else fish --version | sed 's/, version / /'; fi"
     },
     {
       "type": "uptime",

@@ -14,26 +14,26 @@ targets=(
   "$HOME/.config/fastfetch/compact.jsonc"
   "$HOME/.config/fastfetch/about.txt"
   "$HOME/.local/bin/hellfire-fetch"
-  "$HOME/.local/bin/inferna-theme"
-  "$HOME/.local/bin/inferna-extensions"
+  "$HOME/.local/bin/blue-hellfire-theme"
+  "$HOME/.local/bin/blue-hellfire-extensions"
   "$HOME/.config/fish/config.fish"
   "$HOME/.config/starship.toml"
   "$HOME/.config/btop/btop.conf"
-  "$HOME/.config/btop/themes/inferna.theme"
+  "$HOME/.config/btop/themes/blue-hellfire.theme"
   "$HOME/.config/yazi/yazi.toml"
   "$HOME/.config/yazi/theme.toml"
   "$HOME/.config/cava/config"
   "$HOME/.config/bat/config"
   "$HOME/.config/MangoHud/MangoHud.conf"
-  "$HOME/.config/qt6ct/colors/inferna.conf"
+  "$HOME/.config/qt6ct/colors/blue-hellfire.conf"
   "$HOME/.config/qt6ct/qt6ct.conf"
-  "$HOME/.config/environment.d/60-inferna-qt6ct.conf"
+  "$HOME/.config/environment.d/60-blue-hellfire-qt6ct.conf"
   "$HOME/.config/nvim/colors/blue-hellfire.lua"
   "$HOME/.config/ghostty/config"
   "$HOME/.config/xdg-terminals.list"
 )
 
-for dir in "$HOME/.config/fish/conf.d" "$HOME/.local/share/backgrounds/inferna" "$HOME/.themes"; do
+for dir in "$HOME/.config/fish/conf.d" "$HOME/.local/share/backgrounds/blue-hellfire" "$HOME/.themes"; do
   [[ -d "$dir" ]] || continue
   while IFS= read -r -d '' entry; do
     targets+=("$entry")
